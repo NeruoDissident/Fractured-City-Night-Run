@@ -208,7 +208,9 @@ setting `walk` on it.
 - Bump `CACHE_NAME` in `sw.js` when shipping changes the PWA should pick up.
 
 ## Verifying changes
-There is no test suite. Smoke-test in a headless browser:
+The first-person asset regression page is `tests/first-person-assets.html` (serve over HTTP).
+It checks loading, non-square dimensions, alpha-safe lighting, floor anchors, shared light
+corners, clipped projection, door orientations, and the cache bound. Also smoke-test in a browser:
 `node` + Playwright (`/opt/node22/lib/node_modules/playwright` in the remote
 environment) can load `index.html`, click `#cg-play-now`, drive keys, and
 screenshot `#game-canvas`. Check `window.game` state and the log panel

@@ -105,7 +105,10 @@ export class ZoneCanvas {
     }
 
     placeDoor(type, x, y, options = {}) {
+        const fpFloor = this.world.getTile(x, y, this.z).fpFloor || 'concrete';
         const door = createDoor(type, x, y, this.z, !!options.locked, !!options.open);
+        door.fpFloor = fpFloor;
+        door.fpIsExterior = false;
         if (options.name) door.name = options.name;
         this.world.addWorldObject(door);
         this.set(x, y, tile(door.glyph, door.fgColor, door.bgColor, door.name, {
@@ -114,13 +117,17 @@ export class ZoneCanvas {
             blocksVision: door.blocksVision,
             isExterior: false,
             worldObjectId: door.id,
+            fpFloor,
             roomType: options.roomType
         }));
         return door;
     }
 
     placeFurniture(type, x, y, roomType, name = null) {
+        const fpFloor = this.world.getTile(x, y, this.z).fpFloor;
         const furn = createFurniture(type, x, y, this.z);
+        furn.fpFloor = fpFloor;
+        furn.fpIsExterior = false;
         if (name) furn.name = name;
         if (this.world.game.content) {
             populateFurniture(furn, roomType, this.world.game.content);
@@ -135,7 +142,8 @@ export class ZoneCanvas {
             blocksVision: furn.blocksVision,
             isExterior: false,
             roomType,
-            worldObjectId: furn.id
+            worldObjectId: furn.id,
+            fpFloor
         }));
         return furn;
     }

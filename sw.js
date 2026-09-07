@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fractured-city-v68';
+const CACHE_NAME = 'fractured-city-v70-fp-slice';
 const ASSETS = [
     '/',
     '/index.html',
@@ -8,6 +8,11 @@ const ASSETS = [
     '/src/core/Game.js',
     '/src/core/Renderer.js',
     '/src/core/FirstPersonRenderer.js',
+    '/src/core/FirstPersonAssetManager.js',
+    '/src/content/FirstPersonAssets.js',
+    ...['concrete', 'brick', 'interior', 'asphalt', 'tile', 'metal', 'wood', 'glass',
+        'shelf', 'locker', 'crate', 'workbench', 'terminal', 'bed', 'hostile', 'civilian']
+        .map(id => `/assets/first-person/${id}.png`),
     '/src/core/SpriteManager.js',
     '/assets/walls/walls.png',
     '/assets/objects/objects.png',

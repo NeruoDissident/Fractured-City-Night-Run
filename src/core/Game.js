@@ -104,6 +104,7 @@ export class Game {
         this.renderer.setSpriteManager(this.spriteManager);
         this.renderer.setGraphicsMode(this.graphicsMode);
         this.fpRenderer = new FirstPersonRenderer(this, this.renderer);
+        await this.fpRenderer.assets.load();
         
         this.ui = new UIManager(this);
         this.ui.init();
@@ -129,7 +130,7 @@ export class Game {
 
         // Region map (debug / future region layer) and the district graph the
         // run actually travels on.
-        const runSeed = Date.now() & 0x7FFFFFFF;
+        const runSeed = this.visualSliceSeed ?? (Date.now() & 0x7FFFFFFF);
         this.runSeed = runSeed;
         this.overworldMap = new OverworldMap(runSeed);
         this.district = DISTRICT;

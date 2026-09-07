@@ -16,11 +16,12 @@
  * stay identical between views.
  *
  * EXPANSION POINTS:
- * - Wall textures (draw an image instead of a flat face in drawWallFace)
- * - Per-material wall looks (brick, concrete, chain-link, glass)
+ * - Additional material variants and decals via FirstPersonAssets
  * - Animated billboards, weapon-in-hand overlay, damage vignette
  * - Head-bob / turn tween between turns
  */
+
+import { FirstPersonAssetManager } from './FirstPersonAssetManager.js';
 
 const FACING_ORDER = ['north', 'east', 'south', 'west'];
 
@@ -145,11 +146,13 @@ export class FirstPersonRenderer {
     constructor(game, renderer) {
         this.game = game;
         this.renderer = renderer;   // shared canvas Renderer (owns ctx and sizing)
+        this.assets = new FirstPersonAssetManager();
+        this.artEnabled = true;
 
         this.maxDepth = 8;          // hard cap on cells drawn ahead
         this.nearClip = 0.18;       // z below which side walls are clipped
         this.wallHeight = 1.0;      // wall height in cell units (eye at half height)
-        this.fogStart = 0.35;       // fraction of vision range where depth fog begins
+        this.fogStart = 0.60;       // keep nearby material silhouettes readable before fading
 
         // Per-frame cache
         this._frame = null;
@@ -236,6 +239,7 @@ export class FirstPersonRenderer {
 
         // 2. Cells, painter's order
         const halfEye = this.wallHeight / 2;
+        this._objects = new Map(world.worldObjects.map(o => [`${o.x},${o.y},${o.z}`, o]));
         for (let d = maxDepth; d >= 0; d--) {
             const span = d + 2;
             // outer laterals first so inner faces overwrite them
@@ -245,8 +249,10 @@ export class FirstPersonRenderer {
 
             for (const l of laterals) {
                 const w = this.cellToWorld(d, l);
-                const tile = world.getTile(w.x, w.y, z);
+                let tile = world.getTile(w.x, w.y, z);
                 if (!tile) continue;
+                const object = this._objects.get(`${w.x},${w.y},${z}`);
+                if (object) tile = { ...tile, fpFloor: object.fpFloor || tile.fpFloor, isExterior: object.fpIsExterior ?? tile.isExterior, worldObject: object };
 
                 const explored = !fov || fov.isExplored(w.x, w.y, z);
                 const visible = !fov || fov.isVisible(w.x, w.y, z);
@@ -257,7 +263,8 @@ export class FirstPersonRenderer {
                 let light = this._cellLight(w.x, w.y, z, visible) * fog;
                 const tint = lighting ? lighting.getLightTint(w.x, w.y, z) : null;
 
-                const solid = this._isSolidWall(tile);
+                const artDoor = this.artEnabled && object?.type === 'door' && !object.barricaded && !object.isDestroyed() && this.assets.get('doors', object.material);
+                const solid = this._isSolidWall(tile) && !artDoor;
                 if (solid) {
                     // A wall face is lit by the open cell in front of it, not by the
                     // wall tile itself (wall tiles count as "indoor" for ambient).
@@ -274,6 +281,14 @@ export class FirstPersonRenderer {
                 this.drawFloorCell(d, l, tile, light, tint, halfEye);
                 if (this._isIndoor(tile)) {
                     this.drawCeilingCell(d, l, light, tint, halfEye);
+                }
+
+                // Doors are structural even in remembered space; never reveal through a
+                // closed doorway simply because its cell is no longer currently visible.
+                if (artDoor) {
+                    const near = this.cellToWorld(d - 1, l);
+                    const doorLight = Math.max(light, this._cellLight(near.x, near.y, z, visible) * fog);
+                    this.drawDoor(object, d, l, doorLight, tint, halfEye);
                 }
 
                 // Contents (only when actually visible right now)
@@ -345,6 +360,11 @@ export class FirstPersonRenderer {
     }
 
     drawFloorCell(d, l, tile, light, tint, halfEye) {
+        const floor = this.artEnabled && this.assets.surface('floors', tile.fpFloor, this.floorLightCorners(d, l), tint, this.floorOrientation(d, l));
+        if (floor) {
+            this.drawTexturedFloor(floor, d, l, halfEye);
+            return;
+        }
         const zNear = d;
         const zFar = d + 1;
         const xl = l - 0.5;
@@ -380,6 +400,8 @@ export class FirstPersonRenderer {
     }
 
     drawCeilingCell(d, l, light, tint, halfEye) {
+        const image = this.artEnabled && this.assets.surface('floors', 'concrete', this.floorLightCorners(d, l).map(v => v * 0.42), tint, this.floorOrientation(d, l));
+        if (image) { this.drawTexturedFloor(image, d, l, halfEye, true); return; }
         const zNear = d;
         const zFar = d + 1;
         const xl = l - 0.5;
@@ -398,6 +420,20 @@ export class FirstPersonRenderer {
      * off-centre, the side face that faces the view axis.
      */
     drawWallCell(d, l, tile, light, tint, halfEye, sideLight = light, worldPos = null) {
+        if (this.artEnabled && this.assets.get('walls', tile.fpWall)) {
+            const faceMaterial = (depth, lateral) => {
+                if (!tile.fpInteriorWall) return tile.fpWall;
+                const p = this.cellToWorld(depth, lateral);
+                const next = this.game.world.getTile(p.x, p.y, this.game.player.z);
+                return next.isExterior === false && !next.isWall ? tile.fpInteriorWall : tile.fpWall;
+            };
+            if (l !== 0) {
+                const xs = l < 0 ? l + 0.5 : l - 0.5;
+                this.drawTexturedWall(this.assets.lit('walls', faceMaterial(d, l - Math.sign(l)), sideLight * 0.78, tint), xs, Math.max(d, this.nearClip), xs, d + 1, halfEye, -halfEye);
+            }
+            if (d > 0) this.drawTexturedWall(this.assets.lit('walls', faceMaterial(d - 1, l), light, tint), l - 0.5, d, l + 0.5, d, halfEye, -halfEye);
+            return;
+        }
         const zNear = d;
         const zFar = d + 1;
         const xl = l - 0.5;
@@ -466,6 +502,120 @@ export class FirstPersonRenderer {
 
     // ── Billboards ─────────────────────────────────────────────────────────────
 
+    floorOrientation(d, l) {
+        const p = this.cellToWorld(d, l);
+        return FACING_ORDER.indexOf(normalizeFacing(this.game.player.facing)) | ((p.x & 1) ? 4 : 0) | ((p.y & 1) ? 8 : 0);
+    }
+
+    /** Shared corner samples smooth light within a room without sampling through walls. */
+    floorLightCorners(d, l) {
+        const { world, player, fov } = this.game;
+        const sample = (depth, lateral) => {
+            let total = 0, count = 0;
+            for (const dd of [depth - 1, depth]) for (const ll of [lateral - 1, lateral]) {
+                const p = this.cellToWorld(dd, ll), tile = world.getTile(p.x, p.y, player.z);
+                if (!tile || tile.isWall || tile.blocksVision) continue;
+                total += this._cellLight(p.x, p.y, player.z, !fov || fov.isVisible(p.x, p.y, player.z)); count++;
+            }
+            return (count ? total / count : 0.06) * this._fog(Math.max(0, depth - 0.5));
+        };
+        return [sample(d, l), sample(d, l + 1), sample(d + 1, l), sample(d + 1, l + 1)];
+    }
+
+    /** Horizontal scanlines use inverse projection, so grout never bows or swims. */
+    drawTexturedFloor(image, d, l, eye, ceiling = false) {
+        const ctx = this.ctx, f = this._frame;
+        const planeY = ceiling ? eye : -eye;
+        const farY = this.project(0, d + 1, planeY).sy;
+        const nearY = this.project(0, Math.max(d, this.nearClip), planeY).sy;
+        ctx.save(); ctx.imageSmoothingEnabled = false;
+        for (let y = Math.max(0, Math.floor(Math.min(farY, nearY))); y < Math.min(this.height, Math.ceil(Math.max(farY, nearY))); y++) {
+            const z = -f.focal * planeY / (y + 0.5 - f.cy);
+            if (z < Math.max(d, this.nearClip) || z > d + 1) continue;
+            const left = f.cx + f.focal * (l - 0.5) / z;
+            const width = f.focal / z;
+            const x0 = Math.max(0, left), x1 = Math.min(this.width, left + width);
+            if (x1 <= x0) continue;
+            ctx.drawImage(image, (x0 - left) / width * image.width, Math.min(image.height - 1, Math.floor((z - d) * image.height)),
+                (x1 - x0) / width * image.width, 1, x0, y, x1 - x0 + 0.5, 1);
+        }
+        ctx.restore();
+    }
+
+    /** Perspective-correct vertical strips, clipped before projection at the near plane. */
+    drawTexturedWall(image, x0, z0, x1, z1, top, bottom) {
+        if (!image || (z0 < this.nearClip && z1 < this.nearClip)) return;
+        let u0 = 0, u1 = 1;
+        if (z0 < this.nearClip) { const t = (this.nearClip - z0) / (z1 - z0); x0 += (x1 - x0) * t; z0 = this.nearClip; u0 = t; }
+        if (z1 < this.nearClip) { const t = (this.nearClip - z1) / (z0 - z1); x1 += (x0 - x1) * t; z1 = this.nearClip; u1 = 1 - t; }
+        let a = this.project(x0, z0), b = this.project(x1, z1);
+        if (a.sx > b.sx) {
+            [a, b] = [b, a]; [z0, z1] = [z1, z0];
+            // Keep signage readable from either side while retaining the clipped UV range.
+            [u0, u1] = [1 - u1, 1 - u0];
+        }
+        const span = b.sx - a.sx;
+        if (span < 0.01) return;
+        const ctx = this.ctx;
+        ctx.save(); ctx.imageSmoothingEnabled = false;
+        // Constant-depth fronts can be drawn in one operation with exact perspective.
+        if (Math.abs(z0 - z1) < 0.00001 && u0 === 0 && u1 === 1) {
+            const y = this.project(0, z0, top).sy;
+            ctx.drawImage(image, a.sx, y, span, this.project(0, z0, bottom).sy - y);
+        } else {
+            for (let x = Math.max(0, Math.floor(a.sx)); x < Math.min(this.width, Math.ceil(b.sx)); x++) {
+                const t = Math.max(0, Math.min(1, (x + 0.5 - a.sx) / span));
+                const invZ = (1 - t) / z0 + t / z1;
+                const z = 1 / invZ;
+                const u = ((1 - t) * u0 / z0 + t * u1 / z1) / invZ;
+                const y = this.project(0, z, top).sy;
+                ctx.drawImage(image, Math.min(image.width - 1, Math.max(0, Math.floor(u * image.width))), 0, 1, image.height,
+                    x, y, 1, this.project(0, z, bottom).sy - y);
+            }
+        }
+        ctx.restore();
+    }
+
+    drawArtBillboard(category, id, d, l, light, tint, halfEye, shake = { dx: 0, dy: 0 }) {
+        const spec = this.assets.get(category, id);
+        const image = this.assets.lit(category, id, light, tint);
+        if (!image) return false;
+        const rect = this.billboardRect(d, l, spec.height, spec.width, halfEye);
+        const ctx = this.ctx;
+        ctx.save(); ctx.imageSmoothingEnabled = false;
+        // Contact shadow is beneath the feet, not a halo behind the sprite.
+        ctx.fillStyle = `rgba(0,0,0,${Math.min(0.4, light * 0.45)})`;
+        ctx.beginPath(); ctx.ellipse(rect.cx, rect.y + rect.h, rect.w * 0.4, rect.h * 0.025, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.drawImage(image, rect.cx - rect.w * spec.anchor[0] + shake.dx,
+            rect.y + rect.h - rect.h * spec.anchor[1] + shake.dy, rect.w, rect.h);
+        ctx.restore();
+        return true;
+    }
+
+    drawDoor(door, d, l, light, tint, eye) {
+        const spec = this.assets.get('doors', door.material);
+        const image = this.assets.lit('doors', door.material, light, tint);
+        if (!image) return false;
+        const world = this.game.world;
+        const wallAt = (x, y) => world.getTile(x, y, door.z).isWall;
+        const alongX = wallAt(door.x - 1, door.y) || wallAt(door.x + 1, door.y);
+        const f = facingVector(this.game.player.facing), r = rightVector(this.game.player.facing);
+        const point = (along, inward = 0) => {
+            const dx = alongX ? along : inward, dy = alongX ? inward : along;
+            return { x: l + dx * r.dx + dy * r.dy, z: d + 0.5 + dx * f.dx + dy * f.dy };
+        };
+        const surface = (img, a, b, top, bottom) => this.drawTexturedWall(img, a.x, a.z, b.x, b.z, top, bottom);
+        const surround = this.assets.lit('walls', 'concrete', light * 0.9, tint);
+        const halfWidth = spec.width / 2;
+        const left = point(-0.5), right = point(0.5), jambL = point(-halfWidth), jambR = point(halfWidth);
+        surface(surround, left, jambL, eye, -eye);
+        surface(surround, jambR, right, eye, -eye);
+        surface(surround, jambL, jambR, eye, -eye + spec.height);
+        if (door.state.open) surface(image, jambL, point(-halfWidth, spec.width), -eye + spec.height, -eye);
+        else surface(image, jambL, jambR, -eye + spec.height, -eye);
+        return true;
+    }
+
     /**
      * Screen-space frame for a billboard standing in cell (d,l).
      * heightUnits: height in cell units (1 = floor to ceiling)
@@ -514,6 +664,12 @@ export class FirstPersonRenderer {
     drawCellContents(d, l, wx, wy, z, tile, light, tint, halfEye) {
         const world = this.game.world;
         const ctx = this.ctx;
+        const object = tile.worldObject;
+        let drawnObject = false;
+        if (this.artEnabled && object && !object.isDestroyed() && !object.barricaded) {
+            if (object.type === 'door') drawnObject = !!this.assets.get('doors', object.material);
+            else drawnObject = this.drawArtBillboard('props', object.furnitureType === 'stash' ? 'crate' : object.furnitureType, d, l, light, tint, halfEye);
+        }
 
         // Stairs / manholes / ladders: mark on the floor
         if (tile.isStaircase || tile.isManhole || tile.isLadder) {
@@ -522,10 +678,10 @@ export class FirstPersonRenderer {
         }
 
         // Non-solid but blocking obstacles (fence, glass already handled, rubble, brush, open doors)
-        if (tile.blocked && !this._isSolidWall(tile)) {
+        if (!drawnObject && tile.blocked && !this._isSolidWall(tile)) {
             const r = this.billboardRect(d, l, 0.75, 0.95, halfEye);
             this.drawGlyphBillboard(r, tile.glyph || 'X', tile.fgColor || '#aaaaaa', light, tint, { scale: 0.95, alpha: 0.95 });
-        } else if (tile.worldObject || (tile.glyph && tile.glyph !== ' ' && this._isFurnishingGlyph(tile))) {
+        } else if (!drawnObject && (tile.worldObject || (tile.glyph && tile.glyph !== ' ' && this._isFurnishingGlyph(tile)))) {
             // Walkable world object (open door, mat, counter you can step over)
             const r = this.billboardRect(d, l, 0.55, 0.7, halfEye);
             this.drawGlyphBillboard(r, tile.glyph, tile.fgColor || '#aaaaaa', light, tint, { alpha: 0.9 });
@@ -560,6 +716,11 @@ export class FirstPersonRenderer {
         const combatFx = this.game.combatEffects;
         const shake = combatFx ? combatFx.getShakeOffset(entity) : { dx: 0, dy: 0 };
         const r = this.billboardRect(d, l, 0.82, 0.7, halfEye);
+        if (this.artEnabled && this.drawArtBillboard('characters', entity.type, d, l, light, tint, halfEye, shake)) {
+            const spec = this.assets.get('characters', entity.type);
+            this._entityLabel(entity, this.billboardRect(d, l, spec.height, spec.width, halfEye), d);
+            return;
+        }
 
         // Sprite path
         if (this._frame.useSprites && this.renderer.spriteManager && this.game.world.getEntitySpriteData) {

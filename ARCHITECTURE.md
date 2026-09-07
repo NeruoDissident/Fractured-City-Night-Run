@@ -13,7 +13,7 @@ Current priority systems:
 - `Game.startAutoExplore()`: auto-explore toward unexplored ground.
 - `src/content/NpcCatalog.js` + `Game.debugSpawn()`: placeholder NPC templates and the F9 spawner.
 
-ASCII is currently the primary development view. Sprites remain supported, but every visual path needs a clear ASCII fallback.
+The illustrated first-person view is the primary presentation. Top-down ASCII and legacy sprites remain supported as fallback/debug views.
 
 ## Design Philosophy
 
@@ -774,3 +774,24 @@ Fractured-City-Night-Run/
 - [ ] Character sheet shows full anatomy
 - [ ] Inventory shows equipment slots
 - [ ] All keybinds work (WASD, G, C, I, ?)
+## First-person art slice
+
+`FirstPersonAssets.js` describes independent walls, floors, doors, props, characters,
+and reserved decals. `FirstPersonAssetManager` loads PNG sources, trims cutout alpha,
+preserves aspect ratio, and caches lit working canvases. It does not use or modify
+`SpriteManager`, whose 32px atlas contract remains the top-down fallback.
+
+`FirstPersonRenderer` projects material strips and floor scanlines with perspective
+correction. Door panels use world orientation and normal open/closed state; props
+and characters use bottom-centered billboards in cell units. Floor light is averaged
+at shared corners and interpolated over each tile. Material UVs rotate with the camera
+and mirror on alternate world cells to match edges. Lighting display response does
+not change World light levels, FoV, AI, or interaction rules.
+
+`ZoneTiles` carries optional presentation material IDs. `ZoneCanvas` retains underlying
+floor IDs on objects so interaction-driven tile replacements retain their floor and
+ceiling appearance. Unmapped materials, objects, and loot keep their existing fallback.
+
+The optional `?visual-slice` module supplies a fixed seed and review-only room dressing
+through `SITE_PROFILES`; normal launches do not import it. See `VISUAL_SLICE.md` for
+the review route and source asset specification.

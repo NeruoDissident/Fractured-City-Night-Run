@@ -108,3 +108,12 @@ export function tile(glyph, fgColor, bgColor, name, options = {}) {
 export function cloneTile(base, overrides = {}) {
     return { ...base, ...overrides };
 }
+
+// Presentation keys survive generator renaming/cloning. Legacy glyphs and atlas data stay intact.
+for (const key of ['wall', 'concreteWall', 'concreteFacade']) ZoneTiles[key].fpWall = 'concrete';
+ZoneTiles.brickFacade.fpWall = 'brick';
+for (const key of ['wall', 'brickFacade', 'concreteFacade']) ZoneTiles[key].fpInteriorWall = 'interior';
+for (const key of ['interiorWall', 'partitionWall']) ZoneTiles[key].fpWall = 'interior';
+for (const key of ['asphalt', 'road', 'parking', 'alley', 'street', 'alleyFloor']) ZoneTiles[key].fpFloor = 'asphalt';
+for (const key of ['storeFloor', 'mallFloor', 'bathroomFloor', 'tileFloor', 'lobbyFloor', 'breakFloor']) ZoneTiles[key].fpFloor = 'tile';
+for (const key of ['concrete', 'sidewalk', 'corridor', 'serviceCorridor', 'stockFloor', 'garageFloor', 'stairwellFloor', 'underpass', 'marketPaving']) ZoneTiles[key].fpFloor = 'concrete';
