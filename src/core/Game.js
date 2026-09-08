@@ -104,7 +104,12 @@ export class Game {
         this.renderer.setSpriteManager(this.spriteManager);
         this.renderer.setGraphicsMode(this.graphicsMode);
         this.fpRenderer = new FirstPersonRenderer(this, this.renderer);
-        await this.fpRenderer.assets.load();
+        const loading = document.createElement('div');
+        loading.setAttribute('role', 'status');
+        loading.style.cssText = 'position:fixed;inset:0;display:grid;place-content:center;background:#171915;color:#d9d2bd;font:16px monospace;z-index:20000';
+        loading.textContent = 'Preparing the city…'; document.body.append(loading);
+        try { await this.fpRenderer.assets.load((done, total) => { loading.textContent = `Preparing the city… ${Math.round(done / total * 100)}%`; }); }
+        finally { loading.remove(); }
         
         this.ui = new UIManager(this);
         this.ui.init();

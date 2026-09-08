@@ -22,6 +22,7 @@
  */
 
 import { FirstPersonAssetManager } from './FirstPersonAssetManager.js';
+import { firstPersonItemId } from '../content/FirstPersonAssets.js';
 
 const FACING_ORDER = ['north', 'east', 'south', 'west'];
 
@@ -263,8 +264,9 @@ export class FirstPersonRenderer {
                 let light = this._cellLight(w.x, w.y, z, visible) * fog;
                 const tint = lighting ? lighting.getLightTint(w.x, w.y, z) : null;
 
-                const artDoor = this.artEnabled && object?.type === 'door' && !object.barricaded && !object.isDestroyed() && this.assets.get('doors', object.material);
-                const solid = this._isSolidWall(tile) && !artDoor;
+                const artDoor = this.artEnabled && object?.type === 'door' && !object.barricaded && !object.isDestroyed() && this.assets.get('doors', object.fpDoor || object.material);
+                const artTerrain = this.artEnabled && this.assets.get('props', tile.fpProp);
+                const solid = this._isSolidWall(tile) && !artDoor && !artTerrain;
                 if (solid) {
                     // A wall face is lit by the open cell in front of it, not by the
                     // wall tile itself (wall tiles count as "indoor" for ambient).
@@ -290,6 +292,7 @@ export class FirstPersonRenderer {
                     const doorLight = Math.max(light, this._cellLight(near.x, near.y, z, visible) * fog);
                     this.drawDoor(object, d, l, doorLight, tint, halfEye);
                 }
+                if (artTerrain && tile.fpPlane) this.drawTerrainPanel(tile, w, d, l, light, tint, halfEye);
 
                 // Contents (only when actually visible right now)
                 if (d === 0 && l === 0) continue; // the player stands here
@@ -580,7 +583,10 @@ export class FirstPersonRenderer {
         const spec = this.assets.get(category, id);
         const image = this.assets.lit(category, id, light, tint);
         if (!image) return false;
-        const rect = this.billboardRect(d, l, spec.height, spec.width, halfEye);
+        const aspect = image.width / image.height;
+        const height = spec.fit === 'contain' ? Math.min(spec.height, spec.width / aspect) : spec.height;
+        const width = spec.fit === 'contain' ? height * aspect : spec.width;
+        const rect = this.billboardRect(d, l, height, width, halfEye);
         const ctx = this.ctx;
         ctx.save(); ctx.imageSmoothingEnabled = false;
         // Contact shadow is beneath the feet, not a halo behind the sprite.
@@ -593,8 +599,9 @@ export class FirstPersonRenderer {
     }
 
     drawDoor(door, d, l, light, tint, eye) {
-        const spec = this.assets.get('doors', door.material);
-        const image = this.assets.lit('doors', door.material, light, tint);
+        const id = door.fpDoor || door.material;
+        const spec = this.assets.get('doors', id);
+        const image = this.assets.lit('doors', id, light, tint);
         if (!image) return false;
         const world = this.game.world;
         const wallAt = (x, y) => world.getTile(x, y, door.z).isWall;
@@ -614,6 +621,20 @@ export class FirstPersonRenderer {
         if (door.state.open) surface(image, jambL, point(-halfWidth, spec.width), -eye + spec.height, -eye);
         else surface(image, jambL, jambR, -eye + spec.height, -eye);
         return true;
+    }
+
+    /** Connected fences/windows occupy world-aligned planes, not camera-facing cards. */
+    drawTerrainPanel(tile, position, d, l, light, tint, eye) {
+        const spec = this.assets.get('props', tile.fpProp);
+        const image = this.assets.lit('props', tile.fpProp, light, tint);
+        if (!image) return;
+        const world = this.game.world, z = this.game.player.z;
+        const joins = (x, y) => { const next = world.getTile(x, y, z); return next.fpProp === tile.fpProp || next.isWall; };
+        const alongX = joins(position.x - 1, position.y) || joins(position.x + 1, position.y);
+        const f = facingVector(this.game.player.facing), r = rightVector(this.game.player.facing);
+        const dx = alongX ? spec.width / 2 : 0, dy = alongX ? 0 : spec.width / 2;
+        const side = dx * r.dx + dy * r.dy, depth = dx * f.dx + dy * f.dy;
+        this.drawTexturedWall(image, l - side, d + 0.5 - depth, l + side, d + 0.5 + depth, -eye + spec.height, -eye);
     }
 
     /**
@@ -665,14 +686,15 @@ export class FirstPersonRenderer {
         const world = this.game.world;
         const ctx = this.ctx;
         const object = tile.worldObject;
-        let drawnObject = false;
+        let drawnObject = this.artEnabled && this.assets.get('props', tile.fpProp) &&
+            (tile.fpPlane || this.drawArtBillboard('props', tile.fpProp, d, l, light, tint, halfEye));
         if (this.artEnabled && object && !object.isDestroyed() && !object.barricaded) {
-            if (object.type === 'door') drawnObject = !!this.assets.get('doors', object.material);
+            if (object.type === 'door') drawnObject = !!this.assets.get('doors', object.fpDoor || object.material);
             else drawnObject = this.drawArtBillboard('props', object.furnitureType === 'stash' ? 'crate' : object.furnitureType, d, l, light, tint, halfEye);
         }
 
         // Stairs / manholes / ladders: mark on the floor
-        if (tile.isStaircase || tile.isManhole || tile.isLadder) {
+        if ((!drawnObject && (tile.isStaircase || tile.isManhole || tile.isLadder)) || tile.isSiteExit) {
             const r = this.billboardRect(d, l, 0.35, 0.6, halfEye);
             this.drawGlyphBillboard(r, tile.glyph || '>', tile.fgColor || '#00ffff', light, tint, { boost: 0.2, backing: 0.35 });
         }
@@ -692,7 +714,8 @@ export class FirstPersonRenderer {
         if (items.length > 0) {
             const r = this.billboardRect(d, l, 0.28, 0.4, halfEye, 0.02);
             const item = items[0];
-            this.drawGlyphBillboard(r, item.glyph || '*', item.color || '#ffcc00', light, tint, { boost: 0.25, backing: 0.4 });
+            const artItem = this.artEnabled && this.drawArtBillboard('items', firstPersonItemId(item), d, l, Math.min(1, light + 0.12), tint, halfEye);
+            if (!artItem) this.drawGlyphBillboard(r, item.glyph || '*', item.color || '#ffcc00', light, tint, { boost: 0.25, backing: 0.4 });
             if (items.length > 1) {
                 ctx.save();
                 ctx.font = `bold ${Math.max(9, Math.round(r.h * 0.5))}px monospace`;

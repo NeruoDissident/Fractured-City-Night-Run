@@ -74,6 +74,7 @@ export function stairsTile(up, down, name = 'Stairwell') {
     return tile(glyph, '#7fe8ff', '#101a1c', name, {
         isExterior: false,
         isStaircase: true,
+        fpFloor: 'concrete', fpProp: 'stairs',
         canAscend: !!up,
         canDescend: !!down
     });
@@ -87,6 +88,7 @@ export function siteExitTile(name = 'Exit', options = {}) {
     return tile('\u2302', '#8fffa8', '#0e1a10', name, {
         isExterior: false,
         isSiteExit: true,
+        fpFloor: 'concrete',
         ...options
     });
 }
@@ -117,3 +119,20 @@ for (const key of ['interiorWall', 'partitionWall']) ZoneTiles[key].fpWall = 'in
 for (const key of ['asphalt', 'road', 'parking', 'alley', 'street', 'alleyFloor']) ZoneTiles[key].fpFloor = 'asphalt';
 for (const key of ['storeFloor', 'mallFloor', 'bathroomFloor', 'tileFloor', 'lobbyFloor', 'breakFloor']) ZoneTiles[key].fpFloor = 'tile';
 for (const key of ['concrete', 'sidewalk', 'corridor', 'serviceCorridor', 'stockFloor', 'garageFloor', 'stairwellFloor', 'underpass', 'marketPaving']) ZoneTiles[key].fpFloor = 'concrete';
+ZoneTiles.metalWall.fpWall = 'steel';
+ZoneTiles.shutterFacade.fpWall = 'shutter';
+ZoneTiles.neonFacade.fpWall = 'concrete';
+ZoneTiles.neonFacade.fpInteriorWall = 'interior';
+for (const key of ['officeFloor', 'carpet']) ZoneTiles[key].fpFloor = 'carpet';
+for (const key of ['metalFloor', 'grating']) ZoneTiles[key].fpFloor = 'grating';
+for (const key of ['neonFloor', 'neonStreet']) ZoneTiles[key].fpFloor = 'asphalt';
+for (const key of ['dirt', 'mud', 'sand', 'grass', 'water', 'hazard']) ZoneTiles[key].fpFloor = key;
+ZoneTiles.lanePaint.fpFloor = 'lane_paint';
+ZoneTiles.dock.fpFloor = 'planks';
+ZoneTiles.canopy.fpFloor = 'concrete';
+for (const [key, prop, floor] of [
+    ['brush', 'brush', 'grass'], ['tree', 'tree', 'grass'], ['fence', 'fence', 'concrete'],
+    ['barricade', 'barricade', 'dirt'], ['rubble', 'rubble', 'concrete'], ['pipe', 'pipework', 'concrete'],
+    ['glass', 'window', 'concrete'], ['glassPartition', 'window', 'tile']
+]) Object.assign(ZoneTiles[key], { fpProp: prop, fpFloor: floor });
+for (const key of ['fence', 'glass', 'glassPartition']) ZoneTiles[key].fpPlane = true;

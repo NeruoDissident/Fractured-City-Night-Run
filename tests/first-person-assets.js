@@ -1,5 +1,9 @@
 import { FirstPersonAssetManager } from '../src/core/FirstPersonAssetManager.js';
 import { FirstPersonRenderer } from '../src/core/FirstPersonRenderer.js';
+import { FIRST_PERSON_ASSETS, FIRST_PERSON_ASSET_COUNT, firstPersonItemId } from '../src/content/FirstPersonAssets.js';
+import { ContentManager } from '../src/content/ContentManager.js';
+import { FURNITURE_TYPES } from '../src/world/objects/Furniture.js';
+import { ZoneTiles } from '../src/world/gen/ZoneTiles.js';
 
 const assets = new FirstPersonAssetManager();
 let failures = 0, count = 0;
@@ -12,9 +16,23 @@ function check(label, fn) {
 function assert(value, message) { if (!value) throw new Error(message); }
 function pixels(canvas) { return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data; }
 await assets.load();
-check('All 17 material entries load from 16 source files', () => {
-    assert(assets.assets.size === 17 && assets.failures.length === 0, 'Incomplete asset set');
-    assert(new Set([...assets.assets.values()].map(a => a.src)).size === 16, 'Unexpected source count');
+check('Every manifest entry loads from its source image', () => {
+    assert(assets.assets.size === FIRST_PERSON_ASSET_COUNT && assets.failures.length === 0, 'Incomplete asset set');
+});
+check('Every furniture type and visible ZoneTile has an art mapping', () => {
+    for (const id of Object.keys(FURNITURE_TYPES)) assert(FIRST_PERSON_ASSETS.props[id === 'stash' ? 'crate' : id], id);
+    for (const [id, tile] of Object.entries(ZoneTiles)) {
+        if (id === 'void') continue;
+        assert(tile.fpWall || tile.fpFloor || tile.fpProp, id);
+        if (tile.fpWall) assert(FIRST_PERSON_ASSETS.walls[tile.fpWall], `${id}: wall`);
+        if (tile.fpFloor) assert(FIRST_PERSON_ASSETS.floors[tile.fpFloor], `${id}: floor`);
+        if (tile.fpProp) assert(FIRST_PERSON_ASSETS.props[tile.fpProp], `${id}: prop`);
+    }
+});
+check('All current items/components resolve to shared loot art', () => {
+    const content = new ContentManager(); content.loadContent();
+    for (const item of Object.values({ ...content.components, ...content.itemFamilies })) assert(FIRST_PERSON_ASSETS.items[firstPersonItemId(item)], item.name);
+    assert(firstPersonItemId({ name: 'Bandage', type: 'component' }) === 'medical', 'Medical component classified as scrap');
 });
 check('Working images respect resolution budgets and retain non-square silhouettes', () => {
     for (const [id, asset] of assets.assets) assert(Math.max(asset.canvas.width, asset.canvas.height) === asset.resolution, id);

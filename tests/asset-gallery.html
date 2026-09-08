@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><base href="../">
+<title>Fractured City — asset gallery</title>
+<style>
+body{margin:0;background:#171915;color:#d9d2bd;font:14px monospace}header{position:sticky;top:0;background:#171915f5;padding:18px;z-index:1;border-bottom:1px solid #555}h1{font-size:20px;margin:0 0 12px}a{color:#b7d7b5}button,select,input{margin:4px;padding:6px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:18px}article{border:1px solid #565849;padding:12px}h2{font-size:14px}canvas{width:100%;height:240px;object-fit:contain;image-rendering:pixelated;background:repeating-conic-gradient(#2c302b 0% 25%,#222620 0% 50%) 50% / 24px 24px}small{display:block;margin-top:8px}article[hidden]{display:none}
+</style>
+<header><h1>Fractured City / production asset gallery</h1>
+<label>Category <select id="category"><option value="all">All assets</option></select></label>
+<label>Light <input id="light" type="range" min="5" max="100" value="100"></label>
+<a href="?visual-slice">Open game review</a> · <a href="tests/first-person-assets.html">Run checks</a>
+<p id="status">Loading images…</p></header><main id="gallery"></main>
+<script type="module" src="tests/asset-gallery.js"></script></html>

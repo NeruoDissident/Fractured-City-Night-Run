@@ -2,7 +2,7 @@
 
 A browser-based, turn-based first-person survival grid crawler set in a fractured cyberpunk world that is still running on fumes. Downstairs is the persistent hub for runs into the surrounding city. The ASCII and top-down sprite views remain available for debugging.
 
-The first illustrated visual slice includes 16 independent high-resolution assets. Run `python scripts/serve.py` and open [the review route](http://localhost:8001/?visual-slice) for Downstairs, a generated street, and storefront interiors. See [VISUAL_SLICE.md](VISUAL_SLICE.md) for the asset specification, review controls, screenshots, checks, and production decisions still to make.
+The illustrated first-person catalog now includes 59 independent high-resolution assets, including ten shared loot categories. See [the expansion record](docs/ASSET_EXPANSION.md). Run `python scripts/serve.py` and open [the review route](http://localhost:8001/?visual-slice) for Downstairs, a generated street, and storefront interiors. See [VISUAL_SLICE.md](VISUAL_SLICE.md) for the asset specification, review controls, screenshots, checks, and production decisions still to make.
 
 The target mix is:
 - **Caves of Qud**: deep character building, strange abilities, rich world texture

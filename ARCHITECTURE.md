@@ -795,3 +795,5 @@ ceiling appearance. Unmapped materials, objects, and loot keep their existing fa
 The optional `?visual-slice` module supplies a fixed seed and review-only room dressing
 through `SITE_PROFILES`; normal launches do not import it. See `VISUAL_SLICE.md` for
 the review route and source asset specification.
+
+The expanded catalog adds shared ground-loot art, world-aligned fence/window planes, and bounded image decoding. See docs/ASSET_EXPANSION.md for coverage and production notes.

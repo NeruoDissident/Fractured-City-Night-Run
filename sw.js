@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fractured-city-v70-fp-slice';
+const CACHE_NAME = 'fractured-city-v71-fp-expansion';
 const ASSETS = [
     '/',
     '/index.html',
@@ -10,8 +10,9 @@ const ASSETS = [
     '/src/core/FirstPersonRenderer.js',
     '/src/core/FirstPersonAssetManager.js',
     '/src/content/FirstPersonAssets.js',
+    '/src/content/FirstPersonExpansion.js',
     ...['concrete', 'brick', 'interior', 'asphalt', 'tile', 'metal', 'wood', 'glass',
-        'shelf', 'locker', 'crate', 'workbench', 'terminal', 'bed', 'hostile', 'civilian']
+        'shelf', 'locker', 'crate', 'workbench', 'terminal', 'bed', 'hostile', 'civilian', 'cabinet', 'dresser', 'filing_cabinet', 'table', 'chair', 'couch', 'sink', 'counter', 'stove', 'toilet', 'shower', 'steel', 'shutter', 'carpet', 'grating', 'dirt', 'mud', 'sand', 'grass', 'water', 'planks', 'lane_paint', 'hazard', 'brush', 'tree', 'fence', 'barricade', 'rubble', 'pipework', 'window', 'stairs', 'security', 'reinforced', 'item_scrap', 'item_medical', 'item_food', 'item_drink', 'item_clothing', 'item_tool', 'item_weapon', 'item_container', 'item_fuel', 'item_key_item']
         .map(id => `/assets/first-person/${id}.png`),
     '/src/core/SpriteManager.js',
     '/assets/walls/walls.png',

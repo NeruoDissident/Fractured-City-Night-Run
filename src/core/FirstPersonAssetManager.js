@@ -4,9 +4,11 @@ import { FIRST_PERSON_ASSETS } from '../content/FirstPersonAssets.js';
 export class FirstPersonAssetManager {
     constructor() { this.assets = new Map(); this.cache = new Map(); this.failures = []; }
 
-    async load() {
-        await Promise.all(Object.entries(FIRST_PERSON_ASSETS).flatMap(([category, entries]) =>
-            Object.entries(entries).map(([id, spec]) => new Promise(resolve => {
+    async load(onProgress = () => {}) {
+        const entries = Object.entries(FIRST_PERSON_ASSETS).flatMap(([category, specs]) =>
+            Object.entries(specs).map(([id, spec]) => [category, id, spec]));
+        let next = 0, finished = 0;
+        const loadEntry = ([category, id, spec]) => new Promise(resolve => {
                 const image = new Image();
                 image.onload = () => {
                     try {
@@ -36,7 +38,14 @@ export class FirstPersonAssetManager {
                 };
                 image.onerror = () => { this.failures.push(spec.src); console.warn('First-person fallback:', spec.src); resolve(); };
                 image.src = spec.src;
-            }))));
+            });
+        // Bound full-resolution decodes and temporary canvases as the catalog grows.
+        await Promise.all(Array.from({ length: 4 }, async () => {
+            while (next < entries.length) {
+                await loadEntry(entries[next++]);
+                onProgress(++finished, entries.length);
+            }
+        }));
     }
 
     get(category, id) { return this.assets.get(`${category}/${id}`); }

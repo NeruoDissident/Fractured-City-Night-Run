@@ -1,5 +1,6 @@
 import { NPC } from '../entities/NPC.js';
 import { SITE_PROFILES } from '../content/SiteCatalog.js';
+import { FIRST_PERSON_ASSETS, FIRST_PERSON_ASSET_COUNT, firstPersonItemId } from '../content/FirstPersonAssets.js';
 
 /** Opt-in review fixture. Uses real generated worlds and normal object interactions.
  * Only loaded by ?visual-slice; camera stops and time controls are explicitly debug tools.
@@ -12,7 +13,8 @@ export function installVisualSlice(game) {
         lockChance: 0, roomLightChance: 1, lightIntensity: 0.85,
         roomTypes: [
             { type: 'commercial_store', label: 'Supply Exchange', floor: 'storeFloor', doorType: 'glass', weight: 1,
-                furniture: ['shelf', 'locker', 'crate', 'terminal', 'workbench', 'bed'], lightColor: '#d8cfad' }
+                furniture: ['shelf', 'locker', 'crate', 'terminal', 'workbench', 'bed', 'cabinet', 'dresser',
+                    'filing_cabinet', 'table', 'chair', 'couch', 'sink', 'counter', 'stove', 'toilet', 'shower'], lightColor: '#d8cfad' }
         ]
     })) };
     const panel = document.createElement('div');
@@ -24,7 +26,7 @@ export function installVisualSlice(game) {
     let selectedDoor = null;
     const refresh = () => {
         game.updateFoV(); game.render();
-        status.textContent = `${game.world.siteName || 'Downstairs'} · ${game.player.x},${game.player.y} ${game.player.facing} · assets ${game.fpRenderer.assets.assets.size}/17 · failures ${game.fpRenderer.assets.failures.length} · room leaks ${JSON.stringify(game.world.siteAudit || [])}`;
+        status.textContent = `${game.world.siteName || 'Downstairs'} · ${game.player.x},${game.player.y} ${game.player.facing} · assets ${game.fpRenderer.assets.assets.size}/${FIRST_PERSON_ASSET_COUNT} · failures ${game.fpRenderer.assets.failures.length} · room leaks ${JSON.stringify(game.world.siteAudit || [])}`;
     };
     const start = () => {
         if (!game.player) document.getElementById('cg-play-now').click();
@@ -71,10 +73,38 @@ export function installVisualSlice(game) {
     });
     button('Interior wall', () => { game.enterNode('marrow'); selectedDoor = null; const door = game.world.worldObjects.find(o => o.type === 'door' && lookAt(o, 2)); selectedDoor = door; refresh(); });
     button('Terminal', () => { game.enterNode('corner_block'); const terminal = game.world.worldObjects.find(o => o.furnitureType === 'terminal' && (lookAt(o, 2) || lookAt(o, 1))); if (!terminal) throw new Error('No terminal camera found'); selectedDoor = null; });
-    for (const type of ['locker', 'crate', 'shelf', 'workbench', 'bed']) button(`Review ${type}`, () => {
+    const furnitureSelect = document.createElement('select'); furnitureSelect.setAttribute('aria-label', 'Furniture to review');
+    for (const type of ['cabinet', 'dresser', 'filing_cabinet', 'table', 'chair', 'couch', 'sink', 'counter', 'stove', 'toilet', 'shower', 'locker', 'crate', 'shelf', 'workbench', 'bed']) {
+        const option = document.createElement('option'); option.value = type; option.textContent = type.replaceAll('_', ' '); furnitureSelect.append(option);
+    }
+    panel.append(furnitureSelect);
+    button('Review furniture', () => {
+        const type = furnitureSelect.value;
         game.enterNode('corner_block'); selectedDoor = null;
         if (!game.world.worldObjects.find(o => o.furnitureType === type && (lookAt(o, 2) || lookAt(o, 1)))) throw new Error(`No ${type} camera found`);
     });
+    const lootSelect = document.createElement('select'); lootSelect.setAttribute('aria-label', 'Loot to review');
+    for (const type of Object.keys(FIRST_PERSON_ASSETS.items)) {
+        const option = document.createElement('option'); option.value = option.textContent = type; lootSelect.append(option);
+    }
+    panel.append(lootSelect);
+    button('Place review loot', () => {
+        const p = game.fpRenderer.cellToWorld(1, 0);
+        if (game.world.getTile(p.x, p.y, 0).blocked) { status.textContent = 'Choose a clear cell ahead.'; return; }
+        const item = Object.values({ ...game.content.components, ...game.content.itemFamilies }).find(item => firstPersonItemId(item) === lootSelect.value);
+        if (!item) throw new Error('No matching catalog item');
+        game.world.items = game.world.items.filter(item => !item.visualReview);
+        game.world.addItem({ ...item, id: `review-${lootSelect.value}`, x: p.x, y: p.y, z: 0, visualReview: true }); refresh();
+    });
+    button('Review terrain', () => {
+        for (let y = 0; y < game.world.zoneHeight; y++) for (let x = 0; x < game.world.zoneWidth; x++) {
+            const tile = game.world.getTile(x, y, 0);
+            if (tile.fpProp && (lookAt({ x, y }, 2) || lookAt({ x, y }, 1))) return;
+        }
+        status.textContent = 'No accessible terrain camera in this zone.';
+    });
+    const galleryLink = document.createElement('a'); galleryLink.href = 'tests/asset-gallery.html'; galleryLink.target = '_blank';
+    galleryLink.textContent = 'Full asset gallery'; galleryLink.style.color = '#b7d7b5'; panel.append(galleryLink);
     for (const material of ['metal', 'wood']) button(`${material} door`, () => {
         game.enterNode('hub'); selectedDoor = null;
         selectedDoor = game.world.worldObjects.find(o => o.type === 'door' && o.material === material && lookAt(o, 2, false));

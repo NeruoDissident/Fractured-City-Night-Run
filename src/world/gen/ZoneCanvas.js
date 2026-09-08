@@ -108,6 +108,7 @@ export class ZoneCanvas {
         const fpFloor = this.world.getTile(x, y, this.z).fpFloor || 'concrete';
         const door = createDoor(type, x, y, this.z, !!options.locked, !!options.open);
         door.fpFloor = fpFloor;
+        door.fpDoor = type === 'security' ? 'security' : type === 'wood_reinforced' ? 'reinforced' : door.material;
         door.fpIsExterior = false;
         if (options.name) door.name = options.name;
         this.world.addWorldObject(door);

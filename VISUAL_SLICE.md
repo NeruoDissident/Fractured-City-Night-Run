@@ -162,3 +162,7 @@ The legacy `SpriteManager`, furniture actions, normal `SiteCatalog` and
 ![Hostile silhouette](docs/visual-slice/hostile.png)
 ![Terminal](docs/visual-slice/terminal.png)
 ![Same terminal camera with art disabled](docs/visual-slice/fallback.png)
+
+## Asset expansion
+
+The follow-up pass adds 43 assets, including ten shared loot categories. See [the expansion record](docs/ASSET_EXPANSION.md) for its inventory, implementation, and review controls.

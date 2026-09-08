@@ -1,0 +1,332 @@
+[
+  {
+    "id": "cabinet",
+    "category": "props",
+    "height": 0.65,
+    "width": 0.5,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A battered cream-painted two-door utility storage cabinet, peeling enamel, rust at hinges, one simple shelf visible through a slightly ajar door.",
+    "source": "exec-3f4d05ce-9c23-42f7-9aac-2b05b047f2a0.png"
+  },
+  {
+    "id": "dresser",
+    "category": "props",
+    "height": 0.42,
+    "width": 0.55,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A cheap squat chest of three wooden drawers, water-swollen particleboard, mismatched brass handles, worn brown veneer.",
+    "source": "exec-1a97467c-475b-4e72-beee-8189d60af8e4.png"
+  },
+  {
+    "id": "filing_cabinet",
+    "category": "props",
+    "height": 0.72,
+    "width": 0.3,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A tall narrow four-drawer industrial filing cabinet, dented olive-grey steel, tiny blank label holders, rust at bottom.",
+    "source": "exec-c2a85e73-c1da-4132-9cf6-450376262cbe.png"
+  },
+  {
+    "id": "table",
+    "category": "props",
+    "height": 0.36,
+    "width": 0.68,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A plain rectangular cheap dining table, chipped laminate top, thin rusty tubular steel legs, no chairs and nothing on top.",
+    "source": "exec-c0abc030-4531-433f-9ae3-f16a0823ccfa.png"
+  },
+  {
+    "id": "chair",
+    "category": "props",
+    "height": 0.46,
+    "width": 0.28,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: One battered padded dining chair, torn dull green vinyl seat, exposed stuffing, rusty tubular metal legs and back.",
+    "source": "exec-1926099f-0ae9-4487-a143-09cc7ae5fb02.png"
+  },
+  {
+    "id": "couch",
+    "category": "props",
+    "height": 0.43,
+    "width": 0.82,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A sagging two-seat sofa, torn olive brown cloth, patched upholstery, exposed springs at one lower corner.",
+    "source": "exec-46c9a949-fb18-41cd-80bb-b54a0664d391.png"
+  },
+  {
+    "id": "sink",
+    "category": "props",
+    "height": 0.43,
+    "width": 0.43,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A stained enamel utility sink on short corroded metal pedestal legs, exposed drain trap and old taps, no wall.",
+    "source": "exec-bfe3b9dc-6841-4fc1-a3bf-f13f7afcd466.png"
+  },
+  {
+    "id": "counter",
+    "category": "props",
+    "height": 0.46,
+    "width": 0.76,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A squat old shop counter, chipped dirty cream laminate top, solid dull green metal front with worn corners.",
+    "source": "exec-6c44d2c4-68c3-4661-bf79-e2605346eb66.png"
+  },
+  {
+    "id": "stove",
+    "category": "props",
+    "height": 0.43,
+    "width": 0.42,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A grimy freestanding gas stove with four burners and an oven, yellowed cream enamel, black grease, rusted knobs.",
+    "source": "exec-3af86e14-4d46-47e4-b5bb-83990d001e9b.png"
+  },
+  {
+    "id": "toilet",
+    "category": "props",
+    "height": 0.39,
+    "width": 0.3,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: An old stained porcelain toilet with cistern, cracked off-white ceramic, closed chipped seat, corroded pipe.",
+    "source": "exec-7ab43415-5b30-448c-bfdf-8c92f1feca55.png"
+  },
+  {
+    "id": "shower",
+    "category": "props",
+    "height": 0.91,
+    "width": 0.49,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A freestanding narrow battered shower stall with two grimy pale-green tiled backing panels, exposed corroded shower pipe and head, stained square base, open front, no surrounding room.",
+    "source": "exec-948e7a23-c0b5-48c9-8c8a-e35e1f8dd0ad.png"
+  },
+  {
+    "id": "steel",
+    "category": "walls",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Old riveted steel bulkhead wall, broad flat dull blue-grey plates, restrained rust seams, readable rectangular panel construction.",
+    "source": "exec-975a3bfc-a466-418b-b008-0e39ba37b44a.png"
+  },
+  {
+    "id": "shutter",
+    "category": "walls",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Closed industrial rolling shop shutter, exactly horizontal steel slats, dull grey-green metal, rust streaks and scratches, no frame or signage.",
+    "source": "exec-46833e6b-c68a-4ac6-aa54-c409c3548f00.png"
+  },
+  {
+    "id": "carpet",
+    "category": "floors",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Worn faded brown-grey office carpet, matted fibers, a few low-contrast stains, subtly mottled surface.",
+    "source": "exec-4d522675-be9c-4d2a-a80f-34ea0a651f37.png"
+  },
+  {
+    "id": "grating",
+    "category": "floors",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Rusted industrial metal floor grating, regular square mesh with black shallow voids, broad strips readable at distance, even grid aligns perfectly across every edge.",
+    "source": "exec-f1df191a-5819-4a43-968b-fe7cbc7dffed.png"
+  },
+  {
+    "id": "dirt",
+    "category": "floors",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Packed grey-brown yard dirt, small stones and dusty scuffs, sparse dead weed fragments, no large objects.",
+    "source": "exec-cd349aad-9bbc-4581-9fa0-ee0905bf538e.png"
+  },
+  {
+    "id": "mud",
+    "category": "floors",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Dark brown wet urban mud, subdued shallow puddles, muddy footprints and fine gravel, no horizon.",
+    "source": "exec-325ba263-17fb-4c8e-b3e4-adfa54ea84c4.png"
+  },
+  {
+    "id": "sand",
+    "category": "floors",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Gritty grey ochre sand mixed with tiny stones, understated shallow surface ripples.",
+    "source": "exec-955692d1-9a51-4d16-9d35-2dd1633dae84.png"
+  },
+  {
+    "id": "grass",
+    "category": "floors",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Sparse sickly olive grass growing through brown dirt, trampled short weeds, no flowers or large bushes.",
+    "source": "exec-b3998791-95db-4c8c-ba53-a77f67cd21ec.png"
+  },
+  {
+    "id": "water",
+    "category": "floors",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Polluted dark blue-green shallow water, soft small irregular ripples, restrained greasy reflections, no banks or objects.",
+    "source": "exec-d02994a1-16ec-427b-9662-7af48a129d66.png"
+  },
+  {
+    "id": "planks",
+    "category": "floors",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Old weathered dock planks, grey-brown wood, parallel boards, rusty nailheads, even broad grain, no border.",
+    "source": "exec-e68ecac4-5f7a-4dd1-a703-81f2fb4e7ff9.png"
+  },
+  {
+    "id": "lane_paint",
+    "category": "floors",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Dark worn asphalt with a single faded dirty cream road stripe running vertically through the center from top to bottom, parallel stripe edges and chipped paint.",
+    "source": "exec-43e437cb-8363-4c87-9651-fca550aa6f69.png"
+  },
+  {
+    "id": "hazard",
+    "category": "floors",
+    "prompt": "Use case: stylized-concept. Asset type: seamless square 256x256 working game material texture with a larger 1024x1024 source. Gritty illustrated high-resolution pixel art for late-1990s urban survival horror. Deliberate pixel clusters, restrained low-contrast texture, muted dirty industrial palette. Orthographic face-on material swatch filling the entire square edge to edge. Uniform flat ambient illumination, no vignette, no directional light gradient, no perspective, no scene, no bevel around image, no borders, no text. Opposite edges must tile seamlessly. Material: Worn floor hazard paint of broad diagonal faded ochre-yellow and charcoal stripes, chipped grey concrete showing through.",
+    "source": "exec-9f2ccae9-8ba0-42f7-a5dc-553c114eb50c.png"
+  },
+  {
+    "id": "brush",
+    "category": "props",
+    "height": 0.45,
+    "width": 0.8,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: Dense low clump of dry thorny weeds, dull olive leaves and brittle brown stems.",
+    "source": "exec-fe808cbb-bc69-48f4-8a5a-8e4cada42d9b.png"
+  },
+  {
+    "id": "tree",
+    "category": "props",
+    "height": 1.5,
+    "width": 0.9,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A small sickly urban tree, crooked grey trunk with sparse dusty olive foliage, whole tree visible.",
+    "source": "exec-39d7f656-0ac4-4d2b-b9cf-651c018cecd1.png"
+  },
+  {
+    "id": "fence",
+    "category": "props",
+    "height": 0.9,
+    "width": 1,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: One square section of rusted chain-link fencing with two narrow vertical posts and thin top rail, true transparent holes in the wire diamond mesh, front view.",
+    "source": "exec-b8488d08-ab7f-4a1e-a0cb-2c90cc19586f.png"
+  },
+  {
+    "id": "barricade",
+    "category": "props",
+    "height": 0.52,
+    "width": 0.9,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A waist-high improvised street barricade of battered wooden planks crossed against rusted metal supports, transparent gaps.",
+    "source": "exec-d12b6fba-c354-4d86-a20a-cda1c62c945f.png"
+  },
+  {
+    "id": "rubble",
+    "category": "props",
+    "height": 0.28,
+    "width": 0.8,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: One low pile of broken concrete chunks and a few old red bricks with short bent rebar.",
+    "source": "exec-54d01c79-f312-4915-b978-c14cc047b94d.png"
+  },
+  {
+    "id": "pipework",
+    "category": "props",
+    "height": 0.78,
+    "width": 0.45,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: Two thick rusty vertical utility pipes with elbow bends and one old red valve, freestanding on low mounting feet, isolated from walls.",
+    "source": "exec-d182cd72-d105-4ee4-9ac8-7a0598a8eb1f.png"
+  },
+  {
+    "id": "window",
+    "category": "props",
+    "height": 0.95,
+    "width": 1,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: One rectangular old steel window frame, cracked dirty green glass with several large missing shards, transparent holes through broken panes, front view.",
+    "source": "exec-1ff15116-62be-4da7-aa8f-40c65dd63923.png"
+  },
+  {
+    "id": "stairs",
+    "category": "props",
+    "height": 0.65,
+    "width": 0.85,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A short narrow straight flight of five cracked concrete stairs ascending away from the viewer, no doorway, whole freestanding staircase visible, front centered view.",
+    "source": "exec-9b9dd877-561b-4133-8412-b7593a5d24e9.png"
+  },
+  {
+    "id": "security",
+    "category": "doors",
+    "height": 0.94,
+    "width": 0.52,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A heavy industrial security door with riveted dark grey steel face, reinforced bars and old keypad, no windows. Straight front-on architectural rectangular panel, no surrounding wall. Door closed.",
+    "source": "exec-ce8aad1b-f3a8-4256-a72d-4b261c211de8.png"
+  },
+  {
+    "id": "reinforced",
+    "category": "doors",
+    "height": 0.94,
+    "width": 0.52,
+    "prompt": "Use case: stylized-concept. Asset type: standalone first-person grid-crawler billboard game sprite. Gritty illustrated high-resolution pixel art, late-1990s PC urban survival horror, cyberpunk city in decline. Visible deliberate pixel clusters, hand-painted shading, muted dirty cream, institutional green, brown and rust, readable silhouette at 256px working size. NOT photorealistic, NOT 3D render, no glossy neon. View almost straight-on with only a little top surface visible, minimal perspective, entire object centered with margin. Neutral soft upper-left light, no dramatic cast shadow. Genuinely transparent RGBA background including gaps between legs; no floor, room, backdrop, text, logo, watermark, or baked shadow. One object only. Source roughly 1024x1024 or portrait as appropriate. Subject: A battered cheap wooden door strengthened with two horizontal rusty iron straps and bolts. Straight front-on architectural rectangular panel, no surrounding wall. Door closed.",
+    "source": "exec-dc13b651-021c-41bd-95bd-1024073c627c.png"
+  },
+  {
+    "id": "item_scrap",
+    "itemId": "scrap",
+    "category": "items",
+    "height": 0.16,
+    "width": 0.25,
+    "prompt": "Use case: stylized-concept. Asset type: one unique inventory and ground-loot sprite for a gritty first-person survival game. Illustrated high-resolution pixel art, late-1990s PC urban survival horror, muted rust/olive/dirty cream/brown palette and strong crisp silhouette. A single small object isolated on genuinely transparent RGBA background. Whole object centered with margin, slight three-quarter view appropriate for an inventory icon, neutral soft light, readable when reduced to 128 pixels. Deliberate chunky pixels, NOT photorealistic, no background, no floor, no cast shadow, no logo or text, no collage, no other objects. Subject: A small bundle of salvaged rusty metal offcuts tied with a short coil of copper wire.",
+    "source": "exec-012692dd-68c7-4e92-93ba-89ace375260a.png"
+  },
+  {
+    "id": "item_medical",
+    "itemId": "medical",
+    "category": "items",
+    "height": 0.16,
+    "width": 0.25,
+    "prompt": "Use case: stylized-concept. Asset type: one unique inventory and ground-loot sprite for a gritty first-person survival game. Illustrated high-resolution pixel art, late-1990s PC urban survival horror, muted rust/olive/dirty cream/brown palette and strong crisp silhouette. A single small object isolated on genuinely transparent RGBA background. Whole object centered with margin, slight three-quarter view appropriate for an inventory icon, neutral soft light, readable when reduced to 128 pixels. Deliberate chunky pixels, NOT photorealistic, no background, no floor, no cast shadow, no logo or text, no collage, no other objects. Subject: A small old cream canvas first-aid pouch with a faded red cross and a visible rolled bandage.",
+    "source": "exec-0671ebdc-7efe-4ce8-bb7f-fa16d9b5b2ba.png"
+  },
+  {
+    "id": "item_food",
+    "itemId": "food",
+    "category": "items",
+    "height": 0.16,
+    "width": 0.25,
+    "prompt": "Use case: stylized-concept. Asset type: one unique inventory and ground-loot sprite for a gritty first-person survival game. Illustrated high-resolution pixel art, late-1990s PC urban survival horror, muted rust/olive/dirty cream/brown palette and strong crisp silhouette. A single small object isolated on genuinely transparent RGBA background. Whole object centered with margin, slight three-quarter view appropriate for an inventory icon, neutral soft light, readable when reduced to 128 pixels. Deliberate chunky pixels, NOT photorealistic, no background, no floor, no cast shadow, no logo or text, no collage, no other objects. Subject: One dented opened food tin with beans visible, worn blank ochre paper label.",
+    "source": "exec-3e832e3f-5c51-4b3b-b48f-05ac6be18454.png"
+  },
+  {
+    "id": "item_drink",
+    "itemId": "drink",
+    "category": "items",
+    "height": 0.16,
+    "width": 0.25,
+    "prompt": "Use case: stylized-concept. Asset type: one unique inventory and ground-loot sprite for a gritty first-person survival game. Illustrated high-resolution pixel art, late-1990s PC urban survival horror, muted rust/olive/dirty cream/brown palette and strong crisp silhouette. A single small object isolated on genuinely transparent RGBA background. Whole object centered with margin, slight three-quarter view appropriate for an inventory icon, neutral soft light, readable when reduced to 128 pixels. Deliberate chunky pixels, NOT photorealistic, no background, no floor, no cast shadow, no logo or text, no collage, no other objects. Subject: One scratched clear bottle of drinking water with a dull blue cap.",
+    "source": "exec-15c18aa9-4920-4f51-ad52-e80873bed9d4.png"
+  },
+  {
+    "id": "item_clothing",
+    "itemId": "clothing",
+    "category": "items",
+    "height": 0.16,
+    "width": 0.25,
+    "prompt": "Use case: stylized-concept. Asset type: one unique inventory and ground-loot sprite for a gritty first-person survival game. Illustrated high-resolution pixel art, late-1990s PC urban survival horror, muted rust/olive/dirty cream/brown palette and strong crisp silhouette. A single small object isolated on genuinely transparent RGBA background. Whole object centered with margin, slight three-quarter view appropriate for an inventory icon, neutral soft light, readable when reduced to 128 pixels. Deliberate chunky pixels, NOT photorealistic, no background, no floor, no cast shadow, no logo or text, no collage, no other objects. Subject: A folded battered olive coat, visible sleeve and patch.",
+    "source": "exec-99644dfd-b7aa-4a3e-af6c-42584debc5c0.png"
+  },
+  {
+    "id": "item_tool",
+    "itemId": "tool",
+    "category": "items",
+    "height": 0.16,
+    "width": 0.25,
+    "prompt": "Use case: stylized-concept. Asset type: one unique inventory and ground-loot sprite for a gritty first-person survival game. Illustrated high-resolution pixel art, late-1990s PC urban survival horror, muted rust/olive/dirty cream/brown palette and strong crisp silhouette. A single small object isolated on genuinely transparent RGBA background. Whole object centered with margin, slight three-quarter view appropriate for an inventory icon, neutral soft light, readable when reduced to 128 pixels. Deliberate chunky pixels, NOT photorealistic, no background, no floor, no cast shadow, no logo or text, no collage, no other objects. Subject: One worn adjustable steel wrench with a scuffed dark grip.",
+    "source": "exec-4df68b7c-cdca-41ff-8f3f-7e0528efe7ec.png"
+  },
+  {
+    "id": "item_weapon",
+    "itemId": "weapon",
+    "category": "items",
+    "height": 0.16,
+    "width": 0.25,
+    "prompt": "Use case: stylized-concept. Asset type: one unique inventory and ground-loot sprite for a gritty first-person survival game. Illustrated high-resolution pixel art, late-1990s PC urban survival horror, muted rust/olive/dirty cream/brown palette and strong crisp silhouette. A single small object isolated on genuinely transparent RGBA background. Whole object centered with margin, slight three-quarter view appropriate for an inventory icon, neutral soft light, readable when reduced to 128 pixels. Deliberate chunky pixels, NOT photorealistic, no background, no floor, no cast shadow, no logo or text, no collage, no other objects. Subject: One crude short knife with a chipped steel blade and dirty cloth-wrapped handle.",
+    "source": "exec-3be0e0b7-758e-48ff-a8c9-afdaa0ff1f61.png"
+  },
+  {
+    "id": "item_container",
+    "itemId": "container",
+    "category": "items",
+    "height": 0.16,
+    "width": 0.25,
+    "prompt": "Use case: stylized-concept. Asset type: one unique inventory and ground-loot sprite for a gritty first-person survival game. Illustrated high-resolution pixel art, late-1990s PC urban survival horror, muted rust/olive/dirty cream/brown palette and strong crisp silhouette. A single small object isolated on genuinely transparent RGBA background. Whole object centered with margin, slight three-quarter view appropriate for an inventory icon, neutral soft light, readable when reduced to 128 pixels. Deliberate chunky pixels, NOT photorealistic, no background, no floor, no cast shadow, no logo or text, no collage, no other objects. Subject: One battered brown canvas backpack with straps, worn buckles and patched pockets.",
+    "source": "exec-c8160ce4-8a45-44bf-be43-8312d8319465.png"
+  },
+  {
+    "id": "item_fuel",
+    "itemId": "fuel",
+    "category": "items",
+    "height": 0.16,
+    "width": 0.25,
+    "prompt": "Use case: stylized-concept. Asset type: one unique inventory and ground-loot sprite for a gritty first-person survival game. Illustrated high-resolution pixel art, late-1990s PC urban survival horror, muted rust/olive/dirty cream/brown palette and strong crisp silhouette. A single small object isolated on genuinely transparent RGBA background. Whole object centered with margin, slight three-quarter view appropriate for an inventory icon, neutral soft light, readable when reduced to 128 pixels. Deliberate chunky pixels, NOT photorealistic, no background, no floor, no cast shadow, no logo or text, no collage, no other objects. Subject: One squat rusted red fuel can with a capped spout.",
+    "source": "exec-9f4c6790-7dff-425f-89a7-d8269f9c0fb9.png"
+  },
+  {
+    "id": "item_key_item",
+    "itemId": "key_item",
+    "category": "items",
+    "height": 0.16,
+    "width": 0.25,
+    "prompt": "Use case: stylized-concept. Asset type: one unique inventory and ground-loot sprite for a gritty first-person survival game. Illustrated high-resolution pixel art, late-1990s PC urban survival horror, muted rust/olive/dirty cream/brown palette and strong crisp silhouette. A single small object isolated on genuinely transparent RGBA background. Whole object centered with margin, slight three-quarter view appropriate for an inventory icon, neutral soft light, readable when reduced to 128 pixels. Deliberate chunky pixels, NOT photorealistic, no background, no floor, no cast shadow, no logo or text, no collage, no other objects. Subject: One small damaged translucent amber data cartridge, exposed old circuit contacts and tiny dim cyan indicator.",
+    "source": "exec-238432d0-c835-488f-8aaf-da71a4bab0f4.png"
+  }
+]
