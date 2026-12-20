@@ -1,3 +1,4 @@
+import { itemIcon } from "../core/PixelArt.js";
 /**
  * WorldObjectModal - UI for interacting with world objects (doors, furniture, etc.)
  * Similar to DisassembleModal but for world objects
@@ -393,7 +394,7 @@ export function showFurnitureContentsModal(uiManager, furniture) {
                     
                     // Item name button (opens full actions modal)
                     html += `<button class="small-btn" data-details-pocket="${pi}" data-details-item="${ii}" style="flex: 1; text-align: left; padding: 6px 8px; min-width: 0;">`;
-                    html += `<span style="color: ${item.color || '#fff'};">${item.glyph || '*'} ${item.name}</span>`;
+                    html += `<span style="color: ${item.color || '#fff'};">${itemIcon(item)} ${item.name}</span>`;
                     if (w) html += `<span style="color: #666; font-size: 11px; float: right;">${w}</span>`;
                     html += `</button>`;
                     
@@ -425,7 +426,7 @@ export function showFurnitureContentsModal(uiManager, furniture) {
             const stored = storedItems[si];
             const item = stored.item;
             html += `<button class="small-btn" data-store-index="${si}" style="width: 100%; margin-bottom: 4px; text-align: left; padding: 6px 8px;">`;
-            html += `<span style="color: ${item.color || '#fff'};">${item.glyph || '*'} ${item.name}</span>`;
+            html += `<span style="color: ${item.color || '#fff'};">${itemIcon(item)} ${item.name}</span>`;
             html += `<span style="color: #555; font-size: 11px; float: right;">${stored.location}</span>`;
             html += `</button>`;
         }

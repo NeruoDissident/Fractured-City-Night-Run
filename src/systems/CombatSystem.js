@@ -277,6 +277,7 @@ export class CombatSystem {
      * @returns {Object} result with { hit, damage, bodyPart, critical, killed }
      */
     resolveAttack(attacker, target, weapon = null) {
+        this.game.renderer?.art?.attack(attacker, target);
         const attackerName = this.getDisplayName(attacker, true);
         const targetName = this.getDisplayName(target, false);
         

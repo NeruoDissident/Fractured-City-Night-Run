@@ -1,6 +1,6 @@
 # Fractured City: Night Run
 
-A browser-based turn-based survival roguelike set in a fractured cyberpunk world that is still running on fumes. The current design pivot is toward **occupation-driven starts**, dense isolated-but-connected zones, ASCII-first readability, and objectives that come from backgrounds, factions, and local situations.
+A browser-based turn-based survival roguelike set in a fractured cyberpunk world that is still running on fumes. The current design pivot is toward **occupation-driven starts**, dense isolated-but-connected zones, readable pixel art, and objectives that come from backgrounds, factions, and local situations.
 
 The target mix is:
 - **Caves of Qud**: deep character building, strange abilities, rich world texture
@@ -11,10 +11,9 @@ Zones are not rigid stages. The player can travel freely between zones and use t
 
 ## Current Direction
 
-The game is being rebuilt as a first-person grid crawler around a **hub and
-run** structure: one persistent town (Downstairs), a district of sites you
-reach from it, and a loop of prepare, travel, run, return. `REDESIGN_BRIEF.md`
-is the design record and roadmap.
+Night Run uses an animated top-down map. The current focus is exploration,
+crafting and combat, followed by world generation. The existing district
+and Downstairs remain available. Older roadmap documents are historical.
 
 Where things stand:
 
@@ -23,7 +22,7 @@ Where things stand:
   generation remain. Two placeholder NPC types exist for testing (`F9` spawns
   a hostile, `Shift+F9` a bystander).
 - Some overworld zones are **sites**: multi-floor building interiors you drop
-  into and explore in first person, joined by a stairwell and left through the
+  into and explore, joined by a stairwell and left through the
   entrance.
 - **Places persist.** Every zone you visit stays as you left it: looted
   cabinets stay empty, opened doors stay open, dropped items stay put.
@@ -38,9 +37,6 @@ Where things stand:
   into a short stretch of street only when a trip goes wrong.
 - **Daylight comes in.** Shop interiors are lit from the street by day and
   dark by night. Rooms have things on the floor, not just in cupboards.
-
-Next is the roster and the reasons to go: hub roles, needs, contracts, set
-pieces. See `CLAUDE.md` for the working rules.
 
 ## Implemented Systems
 
@@ -68,32 +64,14 @@ pieces. See `CLAUDE.md` for the working rules.
 - Hub with a player-owned stash and bunks (rest an hour, or sleep until dawn or
   dusk with the cost shown up front)
 - Auto-explore (`O`) toward unexplored ground
-- Canvas rendering with ASCII and optional sprites
-
-## View
-
-The game now plays as a **first-person grid crawler**: the map is the same
-turn-based tile world, but you see it from inside your cell, looking along
-your facing. Press `` ` `` (backtick) at any time to flip to the classic
-top-down map view and back. Both views share the same simulation, FoV, and
-lighting rules.
+- Generated pixel art with directional movement, idle poses and combat effects
 
 ## Controls
-
-First-person view (default):
-
-- `W` / Up: step forward (bump into a creature to attack it)
-- `S` / Down: step back without turning
-- `A` / `D`, Left / Right: turn left / right (free action, no world tick)
-- `Shift` + `A` / `D`: sidestep left / right
-- `` ` ``: toggle first-person / top-down view
-
-Top-down view:
 
 - `WASD` / Arrow Keys: move
 - `Space`: wait
 - `G`: pick up item
-- `E`: interact with nearby object/NPC (in first person: `W`/`S`/`A`/`D` pick ahead/behind/left/right, `Space` picks your own tile). On a bunk this offers Rest and Sleep; on the Crew Stash, Search moves items in and out.
+- `E`: interact with nearby object/NPC (use a direction or Space for your tile). On a bunk this offers Rest and Sleep; on the Crew Stash, Search moves items in and out.
 - `M`: cycle movement mode
 - `T`: cycle combat stance
 - `Q`: talent and ability panel
@@ -105,7 +83,7 @@ Top-down view:
 - `I`: inventory
 - `C`: character sheet
 - `V`: workshop
-- `X`: inspect mode (in first person the cursor starts on the cell ahead and moves relative to your facing)
+- `X`: inspect mode (starts on your tile)
 - `F`: debug explore mode, freezes hunger/thirst
 - `<` / `>`: stairs/manholes/ladders
 - `?`: help
@@ -129,7 +107,7 @@ For cache problems during local testing, use `dev-reset.html` or hard-refresh. T
 - `src/core/Game.js` - main game state, turn processing, zone transitions and the zone cache, hub entry, bulk time passing, auto-explore
 - `src/core/InputHandler.js` - keyboard mapping
 - `src/core/Renderer.js` - canvas tile renderer
-- `src/core/SpriteManager.js` - optional spritesheet loading
+- `src/core/PixelArt.js` - cached procedural artwork and motion
 
 ### World
 - `src/world/World.js` - chunk manager, entities/items/objects, zone mode
@@ -166,15 +144,8 @@ For cache problems during local testing, use `dev-reset.html` or hard-refresh. T
 - Alive zones should feel inhabited; abandoned zones should feel abandoned.
 - Backgrounds are evolving into occupations with motives, starting situations, social hooks, and skill bias.
 - Skills/abilities should unlock new actions, not just small stat bumps.
-- Use ASCII first while zone readability is being rebuilt.
-- Use existing sprites only when they are actually correct; new entities should start as ASCII.
-- Preserve ASCII fallback for every sprite/tile/entity path.
+- Extend the generated artwork in `src/core/PixelArt.js` for new visual categories.
 
-## Next Steps
+## Next steps
 
-The roadmap lives in `REDESIGN_BRIEF.md`. In order:
-
-1. Roster, hub needs, contracts, set pieces, encounter budgets (Phase 3).
-2. Projects and one extraction path end to end; save/load (Phase 4).
-
-Cone FoV, facing-aware combat, and wall textures run alongside.
+Improve mobile interaction, then refine exploration, crafting and combat before revisiting world generation. Hub expansion and quests are deferred.

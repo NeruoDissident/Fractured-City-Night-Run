@@ -6,7 +6,7 @@
  * - Floating combat text (damage numbers, status text above entities)
  * 
  * All effects are time-based and rendered as overlays on the game canvas.
- * The Game render loop calls drawEffects() each frame.
+ * Renderer.animate owns all frame scheduling.
  */
 
 export class CombatEffects {
@@ -19,9 +19,6 @@ export class CombatEffects {
         // Floating text: { x, y, text, color, startTime, duration, offsetY }
         this.floatingTexts = [];
         
-        // Animation frame tracking
-        this.animating = false;
-        this.lastFrameTime = 0;
     }
     
     /**
@@ -31,14 +28,14 @@ export class CombatEffects {
      * @param {number} duration - Duration in ms (150-400 typical)
      */
     shakeEntity(entity, intensity = 3, duration = 250) {
-        const id = entity === this.game.player ? '_player' : `${entity.x},${entity.y}`;
+        const id = entity;
         this.shakes.set(id, {
             entity,
             startTime: performance.now(),
             duration,
             intensity
         });
-        this.startAnimation();
+
     }
     
     /**
@@ -59,7 +56,7 @@ export class CombatEffects {
             duration,
             offsetY: 0
         });
-        this.startAnimation();
+
     }
     
     /**
@@ -67,7 +64,7 @@ export class CombatEffects {
      * Returns { dx, dy } in pixels.
      */
     getShakeOffset(entity) {
-        const id = entity === this.game.player ? '_player' : `${entity.x},${entity.y}`;
+        const id = entity;
         const shake = this.shakes.get(id);
         if (!shake) return { dx: 0, dy: 0 };
         
@@ -144,35 +141,11 @@ export class CombatEffects {
         }
     }
     
-    /**
-     * Check if any effects are still active.
-     */
     hasActiveEffects() {
-        return this.shakes.size > 0 || this.floatingTexts.length > 0;
-    }
-    
-    /**
-     * Start the animation loop if not already running.
-     */
-    startAnimation() {
-        if (this.animating) return;
-        this.animating = true;
-        this.lastFrameTime = performance.now();
-        this.animate();
-    }
-    
-    /**
-     * Animation loop — re-renders the game while effects are active.
-     */
-    animate() {
-        if (!this.hasActiveEffects()) {
-            this.animating = false;
-            // One final render to clear shake offsets
-            this.game.render();
-            return;
+        const now = performance.now();
+        for (const [id, shake] of this.shakes) {
+            if (now - shake.startTime >= shake.duration) this.shakes.delete(id);
         }
-        
-        this.game.render();
-        requestAnimationFrame(() => this.animate());
+        return this.shakes.size > 0 || this.floatingTexts.length > 0;
     }
 }

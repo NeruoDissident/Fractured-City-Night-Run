@@ -1,6 +1,4 @@
 import { Renderer } from './Renderer.js';
-import { FirstPersonRenderer, normalizeFacing, turnFacing, relativeToDelta, deltaToRelative } from './FirstPersonRenderer.js';
-import { SpriteManager } from './SpriteManager.js';
 import { InputHandler } from './InputHandler.js';
 import { World } from '../world/World.js';
 import { ContentManager } from '../content/ContentManager.js';
@@ -36,11 +34,6 @@ export class Game {
         this.timeSystem = null;
         this.lightingSystem = null;
         this.mobileControls = null;
-        this.graphicsMode = 'ascii';
-
-        // View mode: 'first_person' (grid crawler view) or 'top_down' (classic roguelike map)
-        this.viewMode = 'first_person';
-        this.fpRenderer = null;
         
         this.isRunning = false;
         this.turnCount = 0;
@@ -91,19 +84,9 @@ export class Game {
         
         this.charCreationSystem = new CharacterCreationSystem();
         
-        // Load spritesheets before renderer needs them
-        this.spriteManager = new SpriteManager();
-        await this.spriteManager.loadSheet('walls', 'assets/walls/walls.png', 4, 32);
-        await this.spriteManager.loadSheet('ground', 'assets/ground/ground.png', 8, 32);
-        await this.spriteManager.loadSheet('objects', 'assets/objects/objects.png', 8, 32);
-        await this.spriteManager.loadSheet('player', 'assets/entites/player_characters/player_characers.png', 1, 32);
-        await this.spriteManager.loadSheet('npcs', 'assets/entites/npcs/npc.png', 4, 32);
-        
         this.renderer = new Renderer();
         this.renderer.init();
-        this.renderer.setSpriteManager(this.spriteManager);
-        this.renderer.setGraphicsMode(this.graphicsMode);
-        this.fpRenderer = new FirstPersonRenderer(this, this.renderer);
+        this.renderer.animate(this);
         
         this.ui = new UIManager(this);
         this.ui.init();
@@ -146,7 +129,7 @@ export class Game {
     _enterHubZone() {
         this.enterNode(HUB_NODE_ID);
         this.ui.log('Downstairs. A fenced yard, a few shacks, and the city beyond.', 'info');
-        this.ui.log('W/S move, A/D turn, E interact, Tab to travel, ` toggles the map view, ? for help.', 'info');
+        this.ui.log('WASD move, E interact, Tab to travel, ? for help.', 'info');
     }
 
     /** True when the active zone is the hub node. */
@@ -686,15 +669,8 @@ export class Game {
         // Reset last action cost — each action type sets this
         this.player.lastActionCost = 100; // default 1 turn
         
-        if (action.type === 'turn') {
-            // Turning in place is free: no world tick, but the flashlight cone
-            // and view depend on facing, so lighting is refreshed.
-            this.player.facing = turnFacing(this.player.facing, action.steps || 1);
-            this.player.lastActionCost = 0;
-            playerActed = true;
-            this.updateFoV();
-        } else if (action.type === 'move') {
-            playerActed = this.player.tryMove(action.dx, action.dy, { keepFacing: !!action.keepFacing });
+        if (action.type === 'move') {
+            playerActed = this.player.tryMove(action.dx, action.dy);
             // Zone edge transition: if move was blocked and target is outside zone
             // bounds. Interiors are sealed; you leave them through the entrance.
             if (!playerActed && this.world && this.world.zoneMode && !this.world.isInterior) {
@@ -1083,14 +1059,7 @@ export class Game {
         if (this.inspectMode) {
             this.inspectCursor.x = this.player.x;
             this.inspectCursor.y = this.player.y;
-            if (this.isFirstPerson()) {
-                const ahead = this.relativeDelta('forward');
-                this.inspectCursor.x += ahead.dx;
-                this.inspectCursor.y += ahead.dy;
-                this.ui.log('Inspect mode: W/S/A/D move the cursor relative to your facing, [X] or [Esc] to exit.', 'info');
-            } else {
-                this.ui.log('Inspect mode: Use arrow keys to move cursor, [X] or [Esc] to exit.', 'info');
-            }
+            this.ui.log('Inspect with WASD or arrows. Press X to exit.', 'info');
         } else {
             this.ui.log('Inspect mode off.', 'info');
         }
@@ -1219,12 +1188,7 @@ export class Game {
         // Multiple candidates — enter interact mode
         this.interactMode = true;
         this.interactCandidates = candidates;
-        if (this.isFirstPerson()) {
-            const opts = candidates.map(c => this.describeDelta(c.dx, c.dy)).join(', ');
-            this.ui.log(`Interact: choose ${opts} with W/S/A/D or Space, [Esc] to cancel.`, 'info');
-        } else {
-            this.ui.log('Interact: press a direction to choose, [Esc] to cancel.', 'info');
-        }
+        this.ui.log('Choose a direction or Space for your tile.', 'info');
         this.render();
     }
     
@@ -1313,7 +1277,7 @@ export class Game {
         };
 
         // Straight ahead reads best, so try that first.
-        const f = this.relativeDelta('forward');
+        const f = { dx: 0, dy: -1 };
         for (let d = distance; d >= 1; d--) {
             const x = this.player.x + f.dx * d;
             const y = this.player.y + f.dy * d;
@@ -1353,7 +1317,8 @@ export class Game {
         this.ui.showGameOver(true);
     }
     
-    render() {
+    render(sceneOnly = false) {
+        if (!this.player || !this.world) return;
         this.renderer.clear();
 
         if (this.gameState === 'overworld') {
@@ -1363,11 +1328,6 @@ export class Game {
 
         if (this.gameState === 'travel') {
             this.renderTravel();
-            return;
-        }
-
-        if (this.isFirstPerson()) {
-            this.renderFirstPerson();
             return;
         }
 
@@ -1397,10 +1357,12 @@ export class Game {
                 this.renderer.drawInspectCursor(cursorScreenX, cursorScreenY);
             }
             
+            if (sceneOnly) return;
             this.ui.updateCharacterPanel();
             this.ui.updateMinimap();
             this.ui.updateInspectInfo(this.inspectCursor.x, this.inspectCursor.y);
         } else {
+            if (sceneOnly) return;
             this.ui.updatePanels();
         }
         
@@ -1409,51 +1371,7 @@ export class Game {
         }
     }
 
-    // ── First-person view ──────────────────────────────────────────────────────
-    isFirstPerson() {
-        return this.viewMode === 'first_person' && this.gameState === 'playing' && !!this.fpRenderer;
-    }
-
-    renderFirstPerson() {
-        this.player.facing = normalizeFacing(this.player.facing);
-        this.fpRenderer.render();
-
-        if (this.inspectMode) {
-            this.ui.updateCharacterPanel();
-            this.ui.updateMinimap();
-            this.ui.updateInspectInfo(this.inspectCursor.x, this.inspectCursor.y);
-        } else {
-            this.ui.updatePanels();
-        }
-
-        if (this.mobileControls) {
-            this.mobileControls.updateHUD();
-        }
-    }
-
-    toggleViewMode() {
-        this.viewMode = this.viewMode === 'first_person' ? 'top_down' : 'first_person';
-        if (this.viewMode === 'first_person' && this.player) {
-            this.player.facing = normalizeFacing(this.player.facing);
-            if (this.lightingSystem && this.fov) this.updateFoV();
-        }
-        const label = this.viewMode === 'first_person' ? 'First-person view' : 'Top-down map view';
-        this.ui.log(`${label}.`, 'info');
-        this.render();
-    }
-
-    /**
-     * Translate a view-relative direction into a world delta.
-     * In top-down view the relative names map straight onto screen directions.
-     */
-    relativeDelta(rel) {
-        if (this.isFirstPerson()) return relativeToDelta(this.player.facing, rel);
-        return { forward: { dx: 0, dy: -1 }, back: { dx: 0, dy: 1 }, left: { dx: -1, dy: 0 }, right: { dx: 1, dy: 0 } }[rel] || { dx: 0, dy: 0 };
-    }
-
-    /** Human label for an absolute delta, relative to the player's facing. */
     describeDelta(dx, dy) {
-        if (this.isFirstPerson()) return deltaToRelative(this.player.facing, dx, dy) || 'nearby';
         if (dx === 0 && dy === 0) return 'here';
         if (dy < 0) return 'north';
         if (dy > 0) return 'south';
@@ -1555,7 +1473,6 @@ export class Game {
         }
 
         // Nodes
-        const KIND_GLYPH = { hub: '@', site: '#', block: '=' };
         for (const [id, n] of Object.entries(district.nodes)) {
             const node = { id, ...n };
             const c = centre(node);
@@ -1591,7 +1508,7 @@ export class Game {
             const kindText = node.kind === 'hub' ? 'hub' : node.kind;
             const stars = '★'.repeat(node.threat || 1);
             const status = isHere ? 'here' : seen ? 'visited' : 'unvisited';
-            ctx.fillText(`${KIND_GLYPH[node.kind] || '?'} ${kindText} · ${stars} · ${status}`, c.x, c.y + 10, nodeW - 14);
+            ctx.fillText(`${kindText} · ${stars} · ${status}`, c.x, c.y + 10, nodeW - 14);
         }
 
         // Route labels last so they sit above whatever they cross.
@@ -1642,7 +1559,6 @@ export class Game {
                 const tile = ow.getTile(col, row);
 
                 if (!tile) {
-                    this.renderer.drawTile(sx, sy, ' ', '#000000', '#050505');
                     continue;
                 }
 
@@ -1650,7 +1566,6 @@ export class Game {
                 const explored = tile.explored;
 
                 if (!visible && !explored) {
-                    this.renderer.drawTile(sx, sy, ' ', '#000000', '#111111');
                     continue;
                 }
 
@@ -1658,24 +1573,9 @@ export class Game {
                 const isCursor    = col === ow.cursorCol && row === ow.cursorRow;
                 const isActiveZone = col === this._currentZoneCol && row === this._currentZoneRow && this.world;
 
-                let fgColor = visible ? visual.color : '#3a3a3a';
-                let bgColor = '#000000';
-
-                let glyph, fg;
-                if (isCursor && isActiveZone) {
-                    // Cursor is on the player's active zone
-                    glyph = '@'; fg = '#00ff88'; bgColor = '#1a2a1a';
-                } else if (isCursor) {
-                    // Cursor on a different tile
-                    glyph = '>'; fg = '#ffff00'; bgColor = '#1a1a00';
-                } else if (isActiveZone) {
-                    // Active zone tile (cursor elsewhere)
-                    glyph = '@'; fg = '#00aa55'; bgColor = '#111a11';
-                } else {
-                    glyph = visual.glyph; fg = fgColor;
-                }
-
-                this.renderer.drawTile(sx, sy, glyph, fg, bgColor);
+                this.renderer.art.region(this.renderer.ctx, sx, sy, tile.biome, visual.color, visible);
+                if (isActiveZone) this.renderer.drawBorder(sx, sy, '#36f6af');
+                if (isCursor) this.renderer.drawInspectCursor(sx, sy);
             }
         }
 

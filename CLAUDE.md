@@ -1,23 +1,13 @@
 # Fractured City: Night Run — working notes for Claude Code
 
 ## What this project is now
-A browser-based, turn-based, **first-person grid crawler** set in a cyberpunk city
-that is still running on fumes. Vanilla JS + Canvas 2D, no build step, no
-dependencies. Open `index.html` or run `python -m http.server 8000`.
-
-The first-person view (`src/core/FirstPersonRenderer.js`) is the primary view.
-The top-down map (`World.render`) is a debug/tuning view toggled with backtick.
-Both read the same World / FoV / Lighting data; never make simulation rules
-depend on which view is active.
-
-The structure the game is being rebuilt around is **hub and run**: one
-persistent town (Downstairs), a district of sites you reach from it, and a run
-loop of prepare / travel / run / return. `REDESIGN_BRIEF.md` is the design
-record and roadmap; when another doc disagrees with it, the brief wins.
+Night Run uses vanilla JavaScript and Canvas 2D. Run `python -m http.server 8000`.
+The only playable view is top-down. WASD, arrows and touch use map directions.
+Prioritize mobile interaction, exploration, crafting and combat before world generation.
+The earlier hub and quest roadmap is deferred.
 
 ## Current state of the rework
-- **Done:** first-person renderer, relative movement (W/S/A/D, Shift+A/D strafe),
-  facing-aware interact/inspect, automap facing arrow.
+- **Done:** Generated sprites and animation in `src/core/PixelArt.js`.
 - **Done:** interior *sites* - multi-floor building interiors
   (`src/world/gen/InteriorGenerator.js`, `src/content/SiteCatalog.js`).
 - **Done (Phase 0):** zone persistence, the hub as a real node, Crew Stash,
@@ -192,15 +182,10 @@ setting `walk` on it.
 - ES modules, no bundler. Keep files importable directly by the browser.
 - Systems live in `src/systems/`, content/data in `src/content/`, world and
   generation in `src/world/`, DOM UI in `src/ui/`.
-- ASCII first: every tile, object, and entity needs a glyph + colour; sprites
-  are optional and must fall back to the glyph. New furniture types also need
-  an entry in `ZoneCanvas.FURNITURE_ASCII` and the icon maps in
-  `WorldObjectModal.js`.
+- Add new artwork to PixelArt.js. Legacy glyph data is internal only.
 - Turn costs are energy units (100 = one walk step). Free actions cost 0 and
   must not tick the world (see `Game.processTurn`).
-- `Player.facing` is one of north/east/south/west in first-person; use the
-  helpers exported from `FirstPersonRenderer.js` (`turnFacing`,
-  `relativeToDelta`, `deltaToRelative`) rather than hand-rolling direction math.
+- Movement updates player facing for animation and lighting.
 - New NPC types go in `NpcCatalog.js`; `ZoneCanvas.addNpc` skips unknown types.
 - New world-object actions: add the verb to the object's `getAvailableActions`,
   a case in `WorldObjectSystem.performAction`, and a `getActionInfo` entry in

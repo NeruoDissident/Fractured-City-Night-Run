@@ -1,3 +1,4 @@
+import { actorPortrait, itemIcon } from "../core/PixelArt.js";
 import { showDisassembleModal } from './DisassembleModal.js';
 import { showCraftingUI } from './CraftingUI.js';
 import { showWorldObjectModal, showFurnitureContentsModal } from './WorldObjectModal.js';
@@ -51,7 +52,7 @@ export class UIManager {
     showNPCDialogue(npc, text, choices, onChoice) {
         if (!this.npcDialogueModal) return;
         this.npcDialogueName.textContent = npc.name || 'Someone';
-        this.npcDialogueGlyph.textContent = npc.glyph || '?';
+        this.npcDialogueGlyph.replaceChildren(actorPortrait(npc));
         this.npcDialogueGlyph.style.color = npc.color || '#aaa';
         this.npcDialogueSubtitle.textContent = npc.profile?.name || npc.type || '';
         this.npcDialogueText.innerHTML = text;
@@ -356,39 +357,6 @@ export class UIManager {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(px - 1, py - 1, TILE_PX + 2, TILE_PX + 2);
 
-        // Facing indicator: a view cone plus an arrow in the first-person view
-        if (this.game.isFirstPerson && this.game.isFirstPerson()) {
-            const vec = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] }[player.facing] || [0, 1];
-            const cx = px + TILE_PX / 2;
-            const cy = py + TILE_PX / 2;
-            const fx = vec[0], fy = vec[1];
-            const rx = -fy, ry = fx; // right-hand vector
-            const len = 8 * TILE_PX;
-
-            ctx.save();
-            ctx.fillStyle = 'rgba(0, 255, 204, 0.12)';
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(cx + (fx - rx) * len, cy + (fy - ry) * len);
-            ctx.lineTo(cx + (fx + rx) * len, cy + (fy + ry) * len);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.strokeStyle = '#00ffcc';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(cx + fx * 3 * TILE_PX, cy + fy * 3 * TILE_PX);
-            ctx.stroke();
-            ctx.fillStyle = '#00ffcc';
-            ctx.beginPath();
-            ctx.moveTo(cx + fx * 4 * TILE_PX, cy + fy * 4 * TILE_PX);
-            ctx.lineTo(cx + (fx * 2 + rx * 1.2) * TILE_PX, cy + (fy * 2 + ry * 1.2) * TILE_PX);
-            ctx.lineTo(cx + (fx * 2 - rx * 1.2) * TILE_PX, cy + (fy * 2 - ry * 1.2) * TILE_PX);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-        }
     }
     
     updateContextPanel() {
@@ -498,12 +466,6 @@ export class UIManager {
         const floorLabel = player.z === 0 ? 'Ground' : player.z > 0 ? `Floor ${player.z}` : `Basement ${Math.abs(player.z)}`;
         html += `<div class="stat-line"><span class="stat-label">Floor:</span> <span class="stat-value">${floorLabel}</span></div>`;
 
-        // Facing (first-person view)
-        if (this.game.isFirstPerson && this.game.isFirstPerson()) {
-            const facingNames = { north: 'North', east: 'East', south: 'South', west: 'West' };
-            const facingLabel = facingNames[player.facing] || player.facing;
-            html += `<div class="stat-line"><span class="stat-label">Facing:</span> <span class="stat-value" style="color: #00ffcc;">${facingLabel}</span></div>`;
-        }
         
         // Building / Room
         if (tile.roomType) {
@@ -1966,7 +1928,7 @@ export class UIManager {
         // Item name (clickable for full actions)
         const dataAttrs = Object.entries(actionData).map(([k,v]) => `data-${k}="${v}"`).join(' ');
         html += `<button class="small-btn" data-action="${actionType}" ${dataAttrs} style="flex: 1; text-align: left; padding: 4px 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px;">`;
-        html += `<span style="color: ${item.color || '#fff'};">${item.glyph || '*'}</span> `;
+        html += `<span style="color: ${item.color || '#fff'};">${itemIcon(item)}</span> `;
         html += `<span style="color: #ddd;">${this.getDisplayName(item)}</span>`;
         
         // Inline hints
@@ -2074,7 +2036,7 @@ export class UIManager {
             if (item) {
                 const twoH = item.twoHandGrip || (slot.key === 'leftHand' && player.equipment.rightHand === item);
                 html += `<button class="small-btn" data-action="actions-equipped" data-slot="${slot.key}" style="flex: 1; text-align: left; padding: 3px 6px; font-size: 12px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">`;
-                html += `<span style="color: ${item.color};">${item.glyph || '*'} ${item.name}</span>`;
+                html += `<span style="color: ${item.color};">${itemIcon(item)} ${item.name}</span>`;
                 if (twoH) html += ` <span style="color: #ffaa00; font-size: 10px;">[2H]</span>`;
                 if (item.type === 'weapon' && item.weaponStats && item.weaponStats.damage) html += ` <span style="color: #ff6666; font-size: 10px;">⚔${item.weaponStats.damage}</span>`;
                 if (item.lightRadius) {
@@ -3951,12 +3913,7 @@ export class UIManager {
         // Movement
         html += '<div style="margin-bottom: 20px;">';
         html += '<h4 style="color: #00ffff; margin-bottom: 8px;">Movement</h4>';
-        html += '<div class="stat-line"><span class="stat-label">W / Up:</span> <span class="stat-value">Step forward (bump to attack)</span></div>';
-        html += '<div class="stat-line"><span class="stat-label">S / Down:</span> <span class="stat-value">Step back (keeps facing)</span></div>';
-        html += '<div class="stat-line"><span class="stat-label">A / D, Left / Right:</span> <span class="stat-value">Turn left / right (free action)</span></div>';
-        html += '<div class="stat-line"><span class="stat-label">Shift + A / D:</span> <span class="stat-value">Sidestep left / right</span></div>';
-        html += '<div class="stat-line"><span class="stat-label">` (backtick):</span> <span class="stat-value">Toggle first-person / top-down map view</span></div>';
-        html += '<div style="color: #888; font-size: 11px; margin-top: 4px;">In the top-down view WASD / arrows move on the map directly.</div>';
+        html += '<div class="stat-line">WASD or arrows move. Bump an enemy to attack.</div>';
         html += '<div class="stat-line"><span class="stat-label">Space:</span> <span class="stat-value">Wait/Skip Turn</span></div>';
         html += '<div class="stat-line"><span class="stat-label">M:</span> <span class="stat-value">Cycle mode (Walk/Run/Crouch/Prone)</span></div>';
         html += '<div class="stat-line"><span class="stat-label">< / >:</span> <span class="stat-value">Use stairs / manholes; < at a building entrance steps back out</span></div>';
@@ -3970,10 +3927,10 @@ export class UIManager {
         html += '<h4 style="color: #00ffff; margin-bottom: 8px;">Actions</h4>';
         html += '<div class="stat-line"><span class="stat-label">G:</span> <span class="stat-value">Pick up item at feet</span></div>';
         html += '<div class="stat-line"><span class="stat-label">E:</span> <span class="stat-value">Interact with door/object</span></div>';
-        html += '<div class="stat-line"><span class="stat-label">X:</span> <span class="stat-value">Inspect mode (cursor starts on the cell ahead; WASD moves it relative to facing)</span></div>';
+        html += '<div class="stat-line"><span class="stat-label">X:</span> <span class="stat-value">Inspect mode (WASD moves the cursor from your tile)</span></div>';
         html += '<div class="stat-line"><span class="stat-label">O:</span> <span class="stat-value">Auto-explore toward unexplored ground</span></div>';
         html += '<div class="stat-line"><span class="stat-label">F:</span> <span class="stat-value">Toggle explore mode (freezes hunger/thirst)</span></div>';
-        html += '<div class="stat-line"><span class="stat-label">F9:</span> <span class="stat-value">Debug: spawn a hostile a few cells ahead</span></div>';
+        html += '<div class="stat-line"><span class="stat-label">F9:</span> <span class="stat-value">Debug: spawn a hostile a few cells north</span></div>';
         html += '<div class="stat-line"><span class="stat-label">Escape:</span> <span class="stat-value">Close any open window</span></div>';
         html += '</div>';
         
@@ -4280,7 +4237,7 @@ export class UIManager {
                 const itemWeight = containerSys.getItemWeight(item);
                 const w = itemWeight >= 1000 ? `${(itemWeight/1000).toFixed(1)}kg` : `${itemWeight}g`;
                 html += `<button class="small-btn" data-ground-interact="${i}" style="width: 100%; margin-bottom: 4px; text-align: left; padding: 8px;">`;
-                html += `<span style="color: ${item.color || '#fff'};">${item.glyph || '*'} ${item.name}</span>`;
+                html += `<span style="color: ${item.color || '#fff'};">${itemIcon(item)} ${item.name}</span>`;
                 html += `<span style="color: #666; font-size: 11px; float: right;">${w}</span>`;
                 html += `</button>`;
             }
@@ -5064,7 +5021,6 @@ export class UIManager {
         
         // Staircase info box
         html += '<div style="margin-bottom: 20px; padding: 15px; background: #1a1a1a; border: 2px solid #ffff00;">';
-        html += `<div style="text-align: center; font-size: 48px; color: #ffff00; margin-bottom: 10px;">${stairTile.glyph}</div>`;
         html += `<div style="color: #ffff00; font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 15px;">${stairTile.name}</div>`;
         
         // Properties
@@ -5145,7 +5101,6 @@ export class UIManager {
         html += '<h3 style="color: #ffff00; margin-bottom: 15px; font-size: 20px;">Manhole Cover</h3>';
         
         html += '<div style="margin-bottom: 20px; padding: 15px; background: #1a1a1a; border: 2px solid #ffff00;">';
-        html += `<div style="text-align: center; font-size: 48px; color: #ffff00; margin-bottom: 10px;">${manholeTile.glyph}</div>`;
         html += `<div style="color: #ffff00; font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 15px;">${manholeTile.name}</div>`;
         
         html += '<div style="margin-top: 15px;">';
@@ -5189,7 +5144,6 @@ export class UIManager {
         html += '<h3 style="color: #888888; margin-bottom: 15px; font-size: 20px;">Ladder</h3>';
         
         html += '<div style="margin-bottom: 20px; padding: 15px; background: #1a1a1a; border: 2px solid #888888;">';
-        html += `<div style="text-align: center; font-size: 48px; color: #888888; margin-bottom: 10px;">${ladderTile.glyph}</div>`;
         html += `<div style="color: #888888; font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 15px;">${ladderTile.name}</div>`;
         
         html += '<div style="margin-top: 15px;">';

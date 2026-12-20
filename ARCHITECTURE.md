@@ -4,7 +4,7 @@
 
 The project has shifted from primarily infinite chunk generation toward **bounded zone generation connected by an overworld**. Old `Chunk.js` generation still exists and some sections below describe it historically, but the active design path is:
 
-`DistrictCatalog` names a node -> `Game.enterNode()` returns the cached zone-mode `World` for that node or creates one from the node's zone template -> on first visit `ZoneGenerator` and `ZoneCanvas` (or `InteriorGenerator`) build the map -> the player explores it in first person -> `Tab`, a block edge, or a site exit opens the travel screen -> `Game.travelRoute()` charges time and drain and enters the next node -> the zone left behind stays parked in `Game.zoneCache`.
+`DistrictCatalog` names a node -> `Game.enterNode()` returns the cached zone-mode `World` for that node or creates one from the node's zone template -> on first visit `ZoneGenerator` and `ZoneCanvas` (or `InteriorGenerator`) build the map -> the player explores it from above -> `Tab`, a block edge, or a site exit opens the travel screen -> `Game.travelRoute()` charges time and drain and enters the next node -> the zone left behind stays parked in `Game.zoneCache`.
 
 The quest chain, goal board, delivery errands, POIs/Known Places, and the old NPC roster were removed during the first-person pivot. The game is now being built around a hub-and-run structure; `REDESIGN_BRIEF.md` is the design record and roadmap, and `CLAUDE.md` has the working rules. The tile overworld is shelved as the travel surface (a district graph replaces it in Phase 1) but the code stays for a later region map.
 
@@ -13,7 +13,7 @@ Current priority systems:
 - `Game.startAutoExplore()`: auto-explore toward unexplored ground.
 - `src/content/NpcCatalog.js` + `Game.debugSpawn()`: placeholder NPC templates and the F9 spawner.
 
-ASCII is currently the primary development view. Sprites remain supported, but every visual path needs a clear ASCII fallback.
+The sole playable view uses generated pixel art.
 
 ## Design Philosophy
 
@@ -49,47 +49,13 @@ ASCII is currently the primary development view. Sprites remain supported, but e
 
 ---
 
-### 2a. First-Person View (`src/core/FirstPersonRenderer.js`)
-**Responsibility:** Grid-crawler view of the current zone from the player's cell along `player.facing`
+### 2. Top-down rendering
 
-`Game.render()` dispatches to `FirstPersonRenderer.render()` when `game.viewMode === 'first_person'` (the default) and to `World.render()` for the top-down view. Both read the same `World`, `FoVSystem`, and `LightingSystem` data, so nothing in the simulation depends on which view is active.
-
-**How it draws:**
-- Cells are addressed in view-relative coordinates: depth `d` (0 = player cell, 1 = cell ahead) and lateral `l` (negative = left).
-- Painter's algorithm: far depth first, outer laterals first, so nearer surfaces overwrite farther ones.
-- Solid cells (blocked + blocksVision, plus glass) draw a front face and the side face toward the view axis, coloured from the tile's fg/bg colours and lit by the open cell in front of them.
-- Walkable cells draw a floor quad (with the tile glyph stamped on it) and a ceiling quad when indoors; outdoors shows a time-of-day sky.
-- Doors, furniture, fences, items, and entities are billboards (scaled glyphs, or sprites when sprite mode is on) at the centre of their cell.
-- Depth fog fades to black at the effective vision range; remembered-but-unseen cells are drawn dim.
-- Overlays: compass strip, "Ahead / Here" readout, interact and inspect cell outlines, floating combat text.
-
-**Facing helpers** (exported from the same file): `normalizeFacing`, `facingVector`, `rightVector`, `turnFacing`, `relativeToDelta`, `deltaToRelative`.
-
-**Input model in first person:** forward/back/strafe become world deltas via `Game.relativeDelta()`; turning is a `{ type: 'turn', steps }` action that costs no time. `Player.tryMove(dx, dy, { keepFacing })` preserves facing for backpedal/strafe and refuses to attack a creature you are not facing.
-
-**Expansion Points:**
-- Wall textures / per-material faces
-- Cone-shaped FoV for detection (currently only the *drawn* frustum is limited)
-- Facing-aware combat (flank / rear penalties)
-- Turn and step tweening, weapon-in-hand overlay, damage vignette
-
-### 2. Rendering (`src/core/Renderer.js`)
-**Responsibility:** Canvas 2D drawing, tile rendering
-
-**Key Methods:**
-- `drawTile(x, y, glyph, fgColor, bgColor)` - Draws a single 32x32 tile
-- `drawRect()` - Utility for backgrounds
-- `drawBorder()` - Utility for highlights
-
-**Current Visuals:** Colored ASCII glyphs with optional spritesheets. Walls use autotile bitmasks when sprites are enabled. Entity sprites must not be inferred from glyph alone because NPCs and the player can share glyphs.
-
-**Expansion Points:**
-- Add sprite atlas support (replace glyphs with images)
-- Add particle effects (blood, sparks, smoke)
-- Add lighting/shadow system
-- Add screen shake for impacts
-
----
+`Renderer.animate` schedules visual frames independently of turn processing.
+`World.render` passes the current floor, camera, visibility and lighting to
+`PixelArt.scene`. The renderer caches generated 32px sprites and uses weak
+maps for actor movement and attack timing. Inventory icons share loot art.
+Only player actions advance the simulation.
 
 ### 3. Input (`src/core/InputHandler.js`)
 **Responsibility:** Keyboard input, action mapping
@@ -482,7 +448,7 @@ content.createComponent(componentId)  // Raw material spawning
 ---
 
 ### 17. Interior Sites (`src/world/gen/InteriorGenerator.js`, `src/content/SiteCatalog.js`)
-**Responsibility:** Multi-floor building interiors for the first-person view.
+**Responsibility:** Multi-floor building interiors for the district.
 
 **Flow:** `ZoneGenerator.generate()` calls `getSiteProfile(zoneId)`. When a profile
 exists the zone becomes an interior: the world's footprint is resized to the
@@ -631,7 +597,7 @@ never at the hub. Quiet: log.
 **Features:**
 - `O` auto-explores toward reachable unexplored edges (BFS over explored walkable tiles).
 - Auto-explore stops for visible danger, blocked paths, zone changes, overworld entry, or `Esc`.
-- In first person each step sets facing, so the view turns as it walks.
+- Each step updates facing for lighting and animation.
 
 ---
 
@@ -679,9 +645,8 @@ Fractured-City-Night-Run/
 │   ├── main.js            # Bootstrap
 │   ├── core/
 │   │   ├── Game.js        # Main loop, zone cache, hub entry, passTime
-│   │   ├── FirstPersonRenderer.js # Grid-crawler view
+│   │   ├── PixelArt.js # Procedural sprites and animation
 │   │   ├── Renderer.js    # Canvas drawing (top-down)
-│   │   ├── SpriteManager.js # Optional spritesheets
 │   │   └── InputHandler.js # Keyboard
 │   ├── world/
 │   │   ├── World.js       # Zone-mode world, entities/items/objects, Z-levels

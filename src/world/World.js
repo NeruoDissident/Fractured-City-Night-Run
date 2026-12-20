@@ -1,16 +1,6 @@
 import { Chunk } from './Chunk.js';
 import { ZoneGenerator } from './gen/ZoneGenerator.js';
 
-// Biome tint colors for wall sprites (applied over neutral gray spritesheet)
-const BIOME_WALL_TINTS = {
-    urban_core:        '#cccccc',
-    suburbs:           '#d2b48c',
-    industrial:        '#aaaaaa',
-    rich_neighborhood: '#f5f5dc',
-    rural:             '#8b7355',
-    forest:            '#654321',
-    ruins:             '#888888'
-};
 
 export class World {
     constructor(game) {
@@ -331,11 +321,7 @@ export class World {
     /**
      * Calculate 4-bit bitmask for wall autotiling.
      * Checks N/E/S/W neighbors for wall tiles.
-     * Bit layout matches spritesheet where index = direction wall faces:
-     *   bit 1 = neighbor to SOUTH  (wall faces N)
-     *   bit 2 = neighbor to WEST   (wall faces E)
-     *   bit 4 = neighbor to NORTH  (wall faces S)
-     *   bit 8 = neighbor to EAST   (wall faces W)
+     * Bits 1, 2, 4, 8 represent north, west, south, east.
      */
     getWallBitmask(x, y, z) {
         const n = this.getTile(x, y - 1, z);
@@ -351,211 +337,10 @@ export class World {
         return mask;
     }
     
-    /**
-     * Build sprite data for a wall tile if sprites are available.
-     * Returns { sheet, index, tint } or null for ASCII fallback.
-     */
-    getWallSpriteData(worldX, worldY, z) {
-        const biome = this.getBiomeAt(worldX, worldY);
-        const tint = BIOME_WALL_TINTS[biome] || BIOME_WALL_TINTS.suburbs;
-        const bitmask = this.getWallBitmask(worldX, worldY, z);
-        return { sheet: 'walls', index: bitmask, tint: tint };
+    render(renderer, cameraX, cameraY, width, height, fov, z, lighting) {
+        renderer.art.scene(renderer.ctx, this, cameraX, cameraY, width, height, fov, z, lighting);
     }
-    
-    /**
-     * Get sprite data for an entity (player or NPC).
-     * Returns { sheet, index } or null for ASCII fallback.
-     */
-    getEntitySpriteData(entity) {
-        if (this.game.graphicsMode !== 'sprites') return null;
 
-        // Player character only. Survivor-style NPCs also use '@', so glyph is
-        // not a safe way to identify the player sprite.
-        if (entity === this.game.player) {
-            return { sheet: 'player', index: 0 };
-        }
-        // NPCs: the catalog entry names its sprite index (npc.png order)
-        const idx = entity.profile?.spriteIndex;
-        if (idx !== undefined && idx !== null) {
-            return { sheet: 'npcs', index: idx };
-        }
-        return null;
-    }
-    
-    render(renderer, cameraX, cameraY, viewWidth, viewHeight, fov, z = 0, lighting = null) {
-        const useSprites = this.game.graphicsMode === 'sprites' && renderer.graphicsMode === 'sprites';
-
-        for (let y = 0; y < viewHeight; y++) {
-            for (let x = 0; x < viewWidth; x++) {
-                const worldX = cameraX + x;
-                const worldY = cameraY + y;
-                
-                const tile = this.getTile(worldX, worldY, z);
-                
-                // Get sprite data: walls use autotile bitmask, furniture/doors use tile.spriteData
-                const spriteData = useSprites
-                    ? (tile.isWall ? this.getWallSpriteData(worldX, worldY, z) : (tile.spriteData || null))
-                    : null;
-                
-                if (!fov) {
-                    renderer.drawTileSprite(x, y, tile.glyph, tile.fgColor, tile.bgColor, spriteData);
-                } else {
-                    const isVisible = fov.isVisible(worldX, worldY, z);
-                    const isExplored = fov.isExplored(worldX, worldY, z);
-                    
-                    if (isVisible) {
-                        const light = lighting ? lighting.getLightLevel(worldX, worldY, z) : 1.0;
-                        const tint = lighting ? lighting.getLightTint(worldX, worldY, z) : null;
-                        if (spriteData) {
-                            renderer.drawTileSprite(x, y, tile.glyph, tile.fgColor, tile.bgColor, spriteData, light, tint);
-                        } else {
-                            // ASCII path with color-based lighting
-                            const litFg = this.applyLight(tile.fgColor, light, tint);
-                            const litBg = this.applyLight(tile.bgColor, light, tint);
-                            renderer.drawTile(x, y, tile.glyph, litFg, litBg);
-                        }
-                    } else if (isExplored) {
-                        if (spriteData) {
-                            renderer.drawTileSpriteDimmed(x, y, tile.glyph, tile.fgColor, tile.bgColor, spriteData);
-                        } else {
-                            const dimFg = this.dimColor(tile.fgColor);
-                            const dimBg = this.dimColor(tile.bgColor);
-                            renderer.drawTile(x, y, tile.glyph, dimFg, dimBg);
-                        }
-                    }
-                }
-            }
-        }
-        
-        // Only render items on the current z-level
-        for (const item of this.items) {
-            if (item.z !== z) continue;
-            
-            const screenX = item.x - cameraX;
-            const screenY = item.y - cameraY;
-            
-            if (screenX >= 0 && screenX < viewWidth && screenY >= 0 && screenY < viewHeight) {
-                if (!fov || fov.isVisible(item.x, item.y, z)) {
-                    const light = lighting ? lighting.getLightLevel(item.x, item.y, z) : 1.0;
-                    const tint = lighting ? lighting.getLightTint(item.x, item.y, z) : null;
-                    renderer.drawTile(screenX, screenY, item.glyph, this.applyLight(item.color, light, tint));
-                }
-            }
-        }
-        
-        // Only render entities on the current z-level
-        const combatFx = this.game.combatEffects;
-        for (const entity of this.entities) {
-            if (entity.z !== z) continue;
-            
-            const screenX = entity.x - cameraX;
-            const screenY = entity.y - cameraY;
-            
-            if (screenX >= 0 && screenX < viewWidth && screenY >= 0 && screenY < viewHeight) {
-                if (!fov || fov.isVisible(entity.x, entity.y, z)) {
-                    const light = lighting ? lighting.getLightLevel(entity.x, entity.y, z) : 1.0;
-                    const tint = lighting ? lighting.getLightTint(entity.x, entity.y, z) : null;
-                    
-                    // Apply shake offset if entity was recently hit
-                    const shake = combatFx ? combatFx.getShakeOffset(entity) : { dx: 0, dy: 0 };
-                    const pixelX = screenX * renderer.tileSize + shake.dx;
-                    const pixelY = screenY * renderer.tileSize + shake.dy;
-                    
-                    // Determine sprite data for entity
-                    const entitySprite = useSprites ? this.getEntitySpriteData(entity) : null;
-                    if (entitySprite && renderer.spriteManager) {
-                        renderer.spriteManager.drawSprite(
-                            renderer.ctx, entitySprite.sheet, entitySprite.index,
-                            pixelX, pixelY, renderer.tileSize,
-                            entitySprite.tint || null, light, tint
-                        );
-                    } else {
-                        // ASCII fallback with shake
-                        const ctx = renderer.ctx;
-                        ctx.fillStyle = this.applyLight(entity.color, light, tint);
-                        ctx.font = 'bold 24px monospace';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(entity.glyph, pixelX + renderer.tileSize / 2, pixelY + renderer.tileSize / 2);
-                    }
-                }
-            }
-        }
-        
-        // Draw floating combat text overlay
-        if (combatFx) {
-            combatFx.drawFloatingTexts(renderer.ctx, cameraX, cameraY, renderer.tileSize);
-        }
-        
-        // Only render extraction point on ground level
-        if (this.extractionPoint && z === 0) {
-            const screenX = this.extractionPoint.x - cameraX;
-            const screenY = this.extractionPoint.y - cameraY;
-            
-            if (screenX >= 0 && screenX < viewWidth && screenY >= 0 && screenY < viewHeight) {
-                if (!fov || fov.isVisible(this.extractionPoint.x, this.extractionPoint.y, z)) {
-                    const light = lighting ? lighting.getLightLevel(this.extractionPoint.x, this.extractionPoint.y, z) : 1.0;
-                    const tint = lighting ? lighting.getLightTint(this.extractionPoint.x, this.extractionPoint.y, z) : null;
-                    renderer.drawTile(screenX, screenY, this.extractionPoint.glyph, this.applyLight(this.extractionPoint.color, light, tint));
-                }
-            }
-        }
-    }
-    
-    /**
-     * Apply light level to a color
-     * lightLevel: 0.0 (pitch black) to 1.0 (full brightness)
-     * Minimum brightness ensures tiles aren't completely invisible
-     */
-    applyLight(color, lightLevel, tint = null) {
-        if (!color || color === '#000000') return color;
-        if (lightLevel >= 1.0 && !tint) return color;
-        
-        // Minimum light floor so you can still faintly see lit geometry
-        const effective = Math.max(0.08, lightLevel);
-        
-        const hex = color.replace('#', '');
-        let r = parseInt(hex.substr(0, 2), 16);
-        let g = parseInt(hex.substr(2, 2), 16);
-        let b = parseInt(hex.substr(4, 2), 16);
-        
-        // Apply brightness
-        r = Math.floor(r * effective);
-        g = Math.floor(g * effective);
-        b = Math.floor(b * effective);
-        
-        // Blend tint color from light sources (warm yellow glow)
-        if (tint && lightLevel > 0.08) {
-            const tintHex = tint.replace('#', '');
-            const tr = parseInt(tintHex.substr(0, 2), 16);
-            const tg = parseInt(tintHex.substr(2, 2), 16);
-            const tb = parseInt(tintHex.substr(4, 2), 16);
-            
-            // Tint strength based on how much the light source contributes vs ambient
-            const tintStrength = Math.min(0.35, lightLevel * 0.4);
-            r = Math.floor(r * (1 - tintStrength) + tr * tintStrength * effective);
-            g = Math.floor(g * (1 - tintStrength) + tg * tintStrength * effective);
-            b = Math.floor(b * (1 - tintStrength) + tb * tintStrength * effective);
-        }
-        
-        r = Math.min(255, Math.max(0, r));
-        g = Math.min(255, Math.max(0, g));
-        b = Math.min(255, Math.max(0, b));
-        
-        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
-    }
-    
-    dimColor(color) {
-        if (!color || color === '#000000') return color;
-        
-        const hex = color.replace('#', '');
-        const r = Math.floor(parseInt(hex.substr(0, 2), 16) * 0.4);
-        const g = Math.floor(parseInt(hex.substr(2, 2), 16) * 0.4);
-        const b = Math.floor(parseInt(hex.substr(4, 2), 16) * 0.4);
-        
-        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
-    }
-    
     // World Object Management
     addWorldObject(worldObject) {
         this.worldObjects.push(worldObject);
